@@ -1,0 +1,105 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/join_room.gd" id="script"]
+
+[node name="JoinRoom" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 56
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 40
+
+[node name="Content" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="TitleLabel" type="Label" parent="Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+theme_type_variation = &"TitleLabel"
+text = "Join Room"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="SubtitleLabel" type="Label" parent="Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 30)
+theme_type_variation = &"HintLabel"
+text = "Pick a room to join."
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="RoomsCard" type="PanelContainer" parent="Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 316)
+
+[node name="Box" type="VBoxContainer" parent="Margin/Content/RoomsCard"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="RoomButton1" type="Button" parent="Margin/Content/RoomsCard/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+text = ""
+clip_text = true
+
+[node name="RoomButton2" type="Button" parent="Margin/Content/RoomsCard/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+text = ""
+clip_text = true
+
+[node name="RoomButton3" type="Button" parent="Margin/Content/RoomsCard/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+text = ""
+clip_text = true
+
+[node name="RoomButton4" type="Button" parent="Margin/Content/RoomsCard/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+text = ""
+clip_text = true
+
+[node name="StatusLabel" type="Label" parent="Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 60)
+theme_type_variation = &"StatusLabel"
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+max_lines_visible = 2
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="BackButton" type="Button" parent="Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+text = "Back"
+clip_text = true
+
+[connection signal="pressed" from="Margin/Content/RoomsCard/Box/RoomButton1" to="." method="on_room_button_pressed" binds= [0]]
+[connection signal="pressed" from="Margin/Content/RoomsCard/Box/RoomButton2" to="." method="on_room_button_pressed" binds= [1]]
+[connection signal="pressed" from="Margin/Content/RoomsCard/Box/RoomButton3" to="." method="on_room_button_pressed" binds= [2]]
+[connection signal="pressed" from="Margin/Content/RoomsCard/Box/RoomButton4" to="." method="on_room_button_pressed" binds= [3]]
+[connection signal="pressed" from="Margin/Content/BackButton" to="." method="on_back_button_pressed"]

@@ -1,0 +1,228 @@
+# Room networking over ENet. One player opens a named room and the other joins it; the host checks
+# every join request and keeps the player list. While a room is open, the host also announces it
+# once a second so the Join Room screen can list it (see room_finder.gd).
+# Generated with Claude Code (Claude Haiku 5.5)
+extends Node
+
+signal roster_changed
+signal joined_room
+signal connection_failed(reason: String)
+signal room_closed(reason: String)
+
+const GAME_PORT := 7777
+const MAX_PLAYERS := 2
+const MAX_ROOM_NAME_LENGTH := 18
+const ANNOUNCE_EVERY_SECONDS := 1.0
+const CONNECT_TIMEOUT_MS := 8000
+
+var is_host := false
+var accepted_by_host := false
+var room_id := ""
+var room_name := ""
+var my_name := ""
+var roster: Dictionary = {}
+var player_ids: Dictionary = {}
+var connect_timeout_at := 0
+
+# Host only: sends the "room open" message.
+var announcer: PacketPeerUDP = null
+var seconds_to_next_announcement := 0.0
+
+
+func _ready() -> void:
+	multiplayer.peer_disconnected.connect(on_peer_disconnected)
+	multiplayer.connected_to_server.connect(on_connected_to_server)
+	multiplayer.connection_failed.connect(on_connection_failed)
+	multiplayer.server_disconnected.connect(on_server_disconnected)
+
+
+func _process(delta: float) -> void:
+	if announcer != null:
+		seconds_to_next_announcement -= delta
+		if seconds_to_next_announcement <= 0.0:
+			announce_room()
+			seconds_to_next_announcement = ANNOUNCE_EVERY_SECONDS
+	# Stop waiting if the host never answers.
+	if connect_timeout_at > 0 and Time.get_ticks_msec() > connect_timeout_at:
+		connect_timeout_at = 0
+		var peer := multiplayer.multiplayer_peer
+		if peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTING:
+			on_connection_failed()
+
+
+func is_in_room() -> bool:
+	var peer := multiplayer.multiplayer_peer
+	return room_name != "" and peer != null and peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED
+
+
+func is_full() -> bool:
+	return roster.size() >= MAX_PLAYERS
+
+
+static func clean_room_name(raw_name: String) -> String:
+	return raw_name.strip_edges().substr(0, MAX_ROOM_NAME_LENGTH)
+
+
+# Opening and joining a room
+
+func host_room(new_room_name: String) -> Error:
+	var clean_name := clean_room_name(new_room_name)
+	if clean_name == "" or not Profile.has_name():
+		return ERR_INVALID_PARAMETER
+	close()
+	var peer := ENetMultiplayerPeer.new()
+	var error := peer.create_server(GAME_PORT, MAX_PLAYERS)
+	if error != OK:
+		return error
+	multiplayer.multiplayer_peer = peer
+	is_host = true
+	room_id = str(randi())
+	room_name = clean_name
+	my_name = Profile.username
+	roster = {multiplayer.get_unique_id(): my_name}
+	player_ids = {multiplayer.get_unique_id(): Profile.player_id}
+	announcer = PacketPeerUDP.new()
+	announcer.set_broadcast_enabled(true)
+	seconds_to_next_announcement = 0.0
+	roster_changed.emit()
+	return OK
+
+
+# room is one entry from RoomFinder.rooms.
+func join_room(room: Dictionary) -> Error:
+	if not Profile.has_name():
+		return ERR_INVALID_PARAMETER
+	close()
+	var peer := ENetMultiplayerPeer.new()
+	var error := peer.create_client(str(room["address"]), GAME_PORT)
+	if error != OK:
+		return error
+	multiplayer.multiplayer_peer = peer
+	room_name = str(room["name"])
+	my_name = Profile.username
+	connect_timeout_at = Time.get_ticks_msec() + CONNECT_TIMEOUT_MS
+	return OK
+
+
+func close() -> void:
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = null
+	if announcer != null:
+		announcer.close()
+	announcer = null
+	connect_timeout_at = 0
+	is_host = false
+	accepted_by_host = false
+	room_id = ""
+	room_name = ""
+	roster = {}
+	player_ids = {}
+
+
+# Announcing the room
+
+# Sent to this computer and to the whole Wi-Fi, so the room shows up in both places.
+func announce_room() -> void:
+	var message := JSON.stringify({
+		"game": "squabble",
+		"id": room_id,
+		"name": room_name,
+		"players": roster.size(),
+	}).to_utf8_buffer()
+	for address in ["127.0.0.1", "255.255.255.255"]:
+		announcer.set_dest_address(address, RoomFinder.PORT)
+		announcer.put_packet(message)
+
+
+# Guest side
+
+func on_connected_to_server() -> void:
+	connect_timeout_at = 0
+	request_join.rpc_id(1, my_name, Profile.player_id)
+
+
+func on_connection_failed() -> void:
+	close()
+	connection_failed.emit("Could not reach that room.")
+
+
+func on_server_disconnected() -> void:
+	close()
+	room_closed.emit("The host left the room.")
+
+
+# Host side
+
+func on_peer_disconnected(peer_id: int) -> void:
+	if not is_host:
+		return
+	player_ids.erase(peer_id)
+	if roster.erase(peer_id):
+		send_roster()
+
+
+# A guest asks to join. Any window can send this, so the host checks the room size and the name.
+@rpc("any_peer", "reliable")
+func request_join(player_name: String, player_id: String) -> void:
+	if not is_host:
+		return
+	var sender_id := multiplayer.get_remote_sender_id()
+	var clean_name := Profile.clean_name(player_name)
+	var reason := ""
+	if is_full():
+		reason = "This room is full."
+	elif clean_name == "":
+		reason = "Enter your name first."
+	if reason != "":
+		reject_join.rpc_id(sender_id, reason)
+		disconnect_after_delay(sender_id)
+		return
+	roster[sender_id] = clean_name
+	if player_id.length() != Profile.ID_LENGTH:
+		player_id = "??????"
+	player_ids[sender_id] = player_id
+	send_roster()
+
+
+func send_roster() -> void:
+	receive_roster.rpc(room_name, roster, player_ids)
+
+
+# Waits a moment so the rejection message arrives before the guest is dropped.
+func disconnect_after_delay(peer_id: int) -> void:
+	get_tree().create_timer(0.3).timeout.connect(disconnect_peer.bind(peer_id))
+
+
+func disconnect_peer(peer_id: int) -> void:
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
+
+
+# Sent by the host to both windows. The guest's first roster means it was let in.
+@rpc("authority", "reliable", "call_local")
+func receive_roster(new_room_name: String, new_roster: Dictionary, new_player_ids: Dictionary) -> void:
+	room_name = new_room_name
+	roster = new_roster
+	player_ids = new_player_ids
+	if not is_host and not accepted_by_host:
+		accepted_by_host = true
+		joined_room.emit()
+	roster_changed.emit()
+
+
+@rpc("authority", "reliable")
+func reject_join(reason: String) -> void:
+	close()
+	connection_failed.emit(reason)
+
+
+# Host only: moves both windows to the same screen.
+func go_to_scene(scene_path: String) -> void:
+	if is_host:
+		change_scene_everywhere.rpc(scene_path)
+
+
+@rpc("authority", "reliable", "call_local")
+func change_scene_everywhere(scene_path: String) -> void:
+	get_tree().change_scene_to_file(scene_path)

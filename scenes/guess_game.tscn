@@ -1,0 +1,214 @@
+[gd_scene load_steps=1 format=3]
+
+[ext_resource type="Script" path="res://scripts/guess_game/guess_game.gd" id="script"]
+
+[node name="GuessGame" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 32
+
+[node name="Content" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="Margin/Content"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+custom_minimum_size = Vector2(0.0, 40.0)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+clip_text = true
+text = "Guess It"
+
+[node name="StatusLabel" type="Label" parent="Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 24.0)
+theme_override_font_sizes/font_size = 20
+theme_type_variation = &"HintLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+text = "Waiting for both players..."
+
+[node name="NumberLabel" type="Label" parent="Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 84.0)
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text = "50"
+
+[node name="Picker" type="HBoxContainer" parent="Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 72.0)
+theme_override_constants/separation = 10
+
+[node name="Minus10Button" type="Button" parent="Margin/Content/Picker"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 72.0)
+size_flags_horizontal = 3
+text = "-10"
+theme_override_font_sizes/font_size = 22
+
+[node name="Minus1Button" type="Button" parent="Margin/Content/Picker"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 72.0)
+size_flags_horizontal = 3
+text = "-1"
+theme_override_font_sizes/font_size = 22
+
+[node name="Plus1Button" type="Button" parent="Margin/Content/Picker"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 72.0)
+size_flags_horizontal = 3
+text = "+1"
+theme_override_font_sizes/font_size = 22
+
+[node name="Plus10Button" type="Button" parent="Margin/Content/Picker"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 72.0)
+size_flags_horizontal = 3
+text = "+10"
+theme_override_font_sizes/font_size = 22
+
+[node name="GuessButton" type="Button" parent="Margin/Content"]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(0.0, 76.0)
+text = "Guess"
+
+[node name="HistoryCard" type="PanelContainer" parent="Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 220.0)
+
+[node name="HistoryLabel" type="Label" parent="Margin/Content/HistoryCard"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 200.0)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 0
+vertical_alignment = 0
+autowrap_mode = 3
+clip_text = true
+text = ""
+
+[node name="LeaveButton" type="Button" parent="Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 56.0)
+text = "Leave"
+
+[node name="ResultPanel" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="ResultPanel"]
+mouse_filter = 0
+color = Color(0.0, 0.0, 0.0, 0.7)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Center" type="CenterContainer" parent="ResultPanel"]
+mouse_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="ResultPanel/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(330.0, 460.0)
+
+[node name="Box" type="VBoxContainer" parent="ResultPanel/Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RoundOverLabel" type="Label" parent="ResultPanel/Center/Card/Box"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+custom_minimum_size = Vector2(0.0, 48.0)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+text = "Round over"
+
+[node name="WinnerLabel" type="Label" parent="ResultPanel/Center/Card/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 64.0)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+text = ""
+
+[node name="SecretLabel" type="Label" parent="ResultPanel/Center/Card/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 40.0)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+text = ""
+theme_type_variation = &"HintLabel"
+
+[node name="LevelLabel" type="Label" parent="ResultPanel/Center/Card/Box"]
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.5)
+custom_minimum_size = Vector2(0.0, 36.0)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+text = "Levels are coming soon."
+theme_type_variation = &"HintLabel"
+
+[node name="LobbyButton" type="Button" parent="ResultPanel/Center/Card/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 64.0)
+text = "Back to Lobby"
+
+[node name="MenuButton" type="Button" parent="ResultPanel/Center/Card/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 64.0)
+text = "Main Menu"
+
+[connection signal="pressed" from="Margin/Content/Picker/Minus10Button" to="." method="on_minus_10_button_pressed"]
+[connection signal="pressed" from="Margin/Content/Picker/Minus1Button" to="." method="on_minus_1_button_pressed"]
+[connection signal="pressed" from="Margin/Content/Picker/Plus1Button" to="." method="on_plus_1_button_pressed"]
+[connection signal="pressed" from="Margin/Content/Picker/Plus10Button" to="." method="on_plus_10_button_pressed"]
+[connection signal="pressed" from="Margin/Content/GuessButton" to="." method="on_guess_button_pressed"]
+[connection signal="pressed" from="Margin/Content/LeaveButton" to="." method="on_leave_button_pressed"]
+[connection signal="pressed" from="ResultPanel/Center/Card/Box/LobbyButton" to="." method="on_lobby_button_pressed"]
+[connection signal="pressed" from="ResultPanel/Center/Card/Box/MenuButton" to="." method="on_menu_button_pressed"]
