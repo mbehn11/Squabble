@@ -1,6 +1,5 @@
-# Opens a room with the name the player types, then goes to the lobby.
-# The room name is what the other player sees in their Join Room list.
-# Generated with Claude Code (Claude Haiku 5.5)
+# Opens a named room and goes to the lobby.
+# Generated with Claude Code (Claude Sonnet 5.5)
 extends Control
 
 @onready var room_name_input: LineEdit = $Margin/Content/RoomNameInput
@@ -14,7 +13,6 @@ func _ready() -> void:
 	room_name_input.text_submitted.connect(on_room_name_submitted)
 
 
-# Generated with Claude Code (Claude Haiku 5.5)
 func on_open_button_pressed() -> void:
 	if Net.clean_room_name(room_name_input.text) == "":
 		status_label.text = "Give your room a name."
@@ -28,8 +26,7 @@ func on_open_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/lobby.tscn")
 
 
-# Pressing Enter in the room name box does the same as Open Room.
-# Generated with Claude Code (Claude Haiku 5.5)
+# Enter works like Open Room.
 func on_room_name_submitted(_room_name: String) -> void:
 	on_open_button_pressed()
 

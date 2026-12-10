@@ -1,23 +1,31 @@
-# The two-player guessing game. The host keeps the secret number and judges every guess,
-# and both windows show the same history. The round ends on a correct guess or after eight guesses.
-# Generated with Claude Code (Claude Haiku 5.5)
+# The guessing game. Each player picks a secret number, then they take turns guessing
+# each other's. The first to guess right wins. The host holds both secrets and checks every turn.
+# Generated with Claude Code (Claude Sonnet 5.5)
 extends Control
 
-const START_NUMBER := 50
+enum Phase { WAITING, PICKING, GUESSING, OVER }
 
-var secret_number := 0
-var ready_players := {}
+const START_NUMBER := 50
+const HISTORY_LINES := 8
+
+var phase := Phase.WAITING
 var players: Array[int] = []
-var round_started := false
-var round_over := false
-var guesses_used := 0
+var ready_players := {}
+var secret_numbers := {}
+var turn_index := 0
+var my_secret := 0
 var dial_number := START_NUMBER
+var my_guesses: PackedStringArray = []
+var their_guesses: PackedStringArray = []
 
 @onready var status_label: Label = $Margin/Content/StatusLabel
+@onready var your_number_label: Label = $Margin/Content/YourNumberLabel
 @onready var number_label: Label = $Margin/Content/NumberLabel
-@onready var history_label: Label = $Margin/Content/HistoryCard/HistoryLabel
-@onready var guess_button: Button = $Margin/Content/GuessButton
+@onready var action_button: Button = $Margin/Content/ActionButton
+@onready var my_guesses_label: Label = $Margin/Content/Histories/MyGuessesCard/Box/MyGuessesLabel
+@onready var their_guesses_label: Label = $Margin/Content/Histories/TheirGuessesCard/Box/TheirGuessesLabel
 @onready var result_panel: Control = $ResultPanel
+@onready var result_title_label: Label = $ResultPanel/Center/Card/Box/RoundOverLabel
 @onready var winner_label: Label = $ResultPanel/Center/Card/Box/WinnerLabel
 @onready var secret_label: Label = $ResultPanel/Center/Card/Box/SecretLabel
 @onready var lobby_button: Button = $ResultPanel/Center/Card/Box/LobbyButton
@@ -26,9 +34,10 @@ var dial_number := START_NUMBER
 func _ready() -> void:
 	result_panel.visible = false
 	lobby_button.disabled = not Net.is_host
-	guess_button.disabled = true
+	action_button.disabled = true
 	number_label.text = str(dial_number)
-	history_label.text = ""
+	my_guesses_label.text = ""
+	their_guesses_label.text = ""
 	Net.roster_changed.connect(on_roster_changed)
 	Net.room_closed.connect(on_room_closed)
 	if not Net.is_in_room():
@@ -48,8 +57,7 @@ func _exit_tree() -> void:
 	Net.room_closed.disconnect(on_room_closed)
 
 
-# Starting a round
-
+# Docs: https://docs.godotengine.org/en/4.5/tutorials/networking/high_level_multiplayer.html#remote-procedure-calls
 @rpc("any_peer", "reliable")
 func tell_host_ready() -> void:
 	if Net.is_host:
@@ -57,10 +65,8 @@ func tell_host_ready() -> void:
 		start_when_both_ready()
 
 
-# Host only: once both windows have loaded this screen, pick the secret and start.
-# The secret number stays on the host.
 func start_when_both_ready() -> void:
-	if round_started or not Net.is_host or not Net.is_full():
+	if phase != Phase.WAITING or not Net.is_host or not Net.is_full():
 		return
 	var peer_ids: Array[int] = []
 	for peer_id in Net.roster.keys():
@@ -69,33 +75,68 @@ func start_when_both_ready() -> void:
 	for peer_id in peer_ids:
 		if not ready_players.has(peer_id):
 			return
-	secret_number = GuessRules.secret_from_seed(randi())
-	start_round.rpc(peer_ids)
+	start_picking.rpc(peer_ids)
 
+
+# Picking secret numbers
 
 @rpc("authority", "reliable", "call_local")
-func start_round(peer_ids: Array) -> void:
+func start_picking(peer_ids: Array) -> void:
 	players.clear()
 	for peer_id in peer_ids:
 		players.append(int(peer_id))
-	round_started = true
-	round_over = false
-	guesses_used = 0
-	history_label.text = ""
-	guess_button.disabled = false
-	status_label.text = "Guess a number from 1 to %d." % GuessRules.MAX_NUMBER
+	phase = Phase.PICKING
+	action_button.text = "Lock In"
+	action_button.disabled = false
+	status_label.text = "Pick a number for %s to guess." % opponent_name()
 
 
-# Guessing
+func lock_in_secret() -> void:
+	my_secret = dial_number
+	action_button.disabled = true
+	your_number_label.text = "Your number: %d" % my_secret
+	status_label.text = "Waiting for %s to pick..." % opponent_name()
+	if Net.is_host:
+		store_secret(multiplayer.get_unique_id(), my_secret)
+	else:
+		send_secret.rpc_id(1, my_secret)
 
-func change_dial(amount: int) -> void:
-	dial_number = clampi(dial_number + amount, 1, GuessRules.MAX_NUMBER)
-	number_label.text = str(dial_number)
+
+@rpc("any_peer", "reliable")
+func send_secret(secret_number: int) -> void:
+	if Net.is_host:
+		store_secret(multiplayer.get_remote_sender_id(), secret_number)
 
 
-func on_guess_button_pressed() -> void:
-	if not round_started or round_over:
+# Host: once both secrets are in, a random player goes first.
+func store_secret(peer_id: int, secret_number: int) -> void:
+	if phase != Phase.PICKING or not players.has(peer_id):
 		return
+	secret_numbers[peer_id] = clampi(secret_number, 1, GuessRules.MAX_NUMBER)
+	if secret_numbers.size() == players.size():
+		start_guessing.rpc(randi() % players.size())
+
+
+# Taking turns
+
+@rpc("authority", "reliable", "call_local")
+func start_guessing(first_turn: int) -> void:
+	phase = Phase.GUESSING
+	turn_index = first_turn
+	action_button.text = "Guess"
+	show_turn()
+
+
+func show_turn() -> void:
+	var my_turn := players[turn_index] == multiplayer.get_unique_id()
+	action_button.disabled = not my_turn
+	if my_turn:
+		status_label.text = "Your turn: guess %s's number." % opponent_name()
+	else:
+		status_label.text = "%s is guessing your number..." % opponent_name()
+
+
+func send_guess_to_host() -> void:
 	if Net.is_host:
 		judge_guess(multiplayer.get_unique_id(), dial_number)
 	else:
@@ -108,69 +149,73 @@ func send_guess(guess: int) -> void:
 		judge_guess(multiplayer.get_remote_sender_id(), guess)
 
 
-# Host only: judges the guess, tells both windows, and ends the round if needed.
+# Host only. A guess out of turn is ignored.
 func judge_guess(peer_id: int, guess: int) -> void:
-	if round_over or not round_started:
-		return
 	var player_index := players.find(peer_id)
-	if player_index < 0:
+	if phase != Phase.GUESSING or player_index != turn_index:
 		return
 	guess = clampi(guess, 1, GuessRules.MAX_NUMBER)
-	var hint := GuessRules.judge(guess, secret_number)
+	var opponent_secret: int = secret_numbers[players[1 - player_index]]
+	var hint := GuessRules.judge(guess, opponent_secret)
 	announce_guess.rpc(player_index, guess, int(hint))
 	if hint == GuessRules.Hint.CORRECT:
-		finish_round.rpc(player_index, secret_number)
-	elif guesses_used >= GuessRules.MAX_GUESSES:
-		finish_round.rpc(-1, secret_number)
+		finish_game.rpc(player_index, secret_numbers[players[0]], secret_numbers[players[1]])
 
 
 @rpc("authority", "reliable", "call_local")
 func announce_guess(player_index: int, guess: int, hint: int) -> void:
-	guesses_used += 1
-	var line := "%s guessed %d: %s" % [player_name(player_index), guess, GuessRules.hint_text(hint as GuessRules.Hint)]
-	if history_label.text == "":
-		history_label.text = line
+	var line := "%d  %s" % [guess, GuessRules.hint_text(hint as GuessRules.Hint)]
+	if players[player_index] == multiplayer.get_unique_id():
+		my_guesses.append(line)
+		my_guesses_label.text = last_lines(my_guesses)
 	else:
-		history_label.text += "\n" + line
-	status_label.text = "%d of %d guesses used." % [guesses_used, GuessRules.MAX_GUESSES]
+		their_guesses.append(line)
+		their_guesses_label.text = last_lines(their_guesses)
+	if hint != GuessRules.Hint.CORRECT:
+		turn_index = 1 - player_index
+		show_turn()
 
 
-# Ending the round. winner_index is -1 when nobody guessed the number.
+func last_lines(lines: PackedStringArray) -> String:
+	return "\n".join(lines.slice(maxi(lines.size() - HISTORY_LINES, 0)))
+
+
+# Ending the game
+
 @rpc("authority", "reliable", "call_local")
-func finish_round(winner_index: int, revealed_number: int) -> void:
-	# A second finish message must not count the game twice.
-	if round_over:
+func finish_game(winner_index: int, first_secret: int, second_secret: int) -> void:
+	# Never count a game twice.
+	if phase == Phase.OVER:
 		return
-	round_over = true
-	guess_button.disabled = true
+	phase = Phase.OVER
+	action_button.disabled = true
 	var my_index := players.find(multiplayer.get_unique_id())
-	var won := my_index >= 0 and my_index == winner_index
+	var won := my_index == winner_index
 	Profile.record_game_played(won)
-	if winner_index < 0:
-		winner_label.text = "Nobody found it."
-	elif won:
-		winner_label.text = "You found it!"
+	var secrets := [first_secret, second_secret]
+	if won:
+		result_title_label.text = "You win!"
+		winner_label.text = "You guessed %s's number." % opponent_name()
 	else:
-		winner_label.text = "%s found it first." % player_name(winner_index)
-	secret_label.text = "The number was %d." % revealed_number
+		result_title_label.text = "You lose"
+		winner_label.text = "%s guessed your number." % opponent_name()
+	secret_label.text = "Yours: %d   ·   %s's: %d" % [secrets[my_index], opponent_name(), secrets[1 - my_index]]
 	result_panel.visible = true
 
 
 # Disconnects
 
-# Host: the other player left, so go back to the lobby to wait for someone new.
 func on_roster_changed() -> void:
-	if Net.is_host and not Net.is_full() and not round_over:
-		round_over = true
-		guess_button.disabled = true
+	if Net.is_host and not Net.is_full() and phase != Phase.OVER:
+		phase = Phase.OVER
+		action_button.disabled = true
 		status_label.text = "The other player left."
 		get_tree().create_timer(2.0).timeout.connect(go_to_lobby)
 
 
-# Guest: the host left, so the room is gone.
 func on_room_closed(reason: String) -> void:
-	round_over = true
-	guess_button.disabled = true
+	phase = Phase.OVER
+	action_button.disabled = true
 	status_label.text = reason
 	get_tree().create_timer(2.0).timeout.connect(go_to_main_menu)
 
@@ -185,13 +230,27 @@ func go_to_main_menu() -> void:
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
-func player_name(player_index: int) -> String:
-	if player_index < 0 or player_index >= players.size():
-		return "?"
-	return str(Net.roster.get(players[player_index], "?"))
+func opponent_name() -> String:
+	for peer_id in Net.roster.keys():
+		if int(peer_id) != multiplayer.get_unique_id():
+			return str(Net.roster[peer_id])
+	return "the other player"
 
 
 # Buttons
+
+func change_dial(amount: int) -> void:
+	# Docs: https://docs.godotengine.org/en/4.5/classes/class_@globalscope.html#class-globalscope-method-clampi
+	dial_number = clampi(dial_number + amount, 1, GuessRules.MAX_NUMBER)
+	number_label.text = str(dial_number)
+
+
+func on_action_button_pressed() -> void:
+	if phase == Phase.PICKING:
+		lock_in_secret()
+	elif phase == Phase.GUESSING:
+		send_guess_to_host()
+
 
 func on_minus_10_button_pressed() -> void:
 	change_dial(-10)

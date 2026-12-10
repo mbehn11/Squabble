@@ -38,7 +38,7 @@ text = "Guess It"
 
 [node name="StatusLabel" type="Label" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 24.0)
+custom_minimum_size = Vector2(0.0, 52.0)
 theme_override_font_sizes/font_size = 20
 theme_type_variation = &"HintLabel"
 horizontal_alignment = 1
@@ -46,6 +46,16 @@ vertical_alignment = 1
 autowrap_mode = 3
 clip_text = true
 text = "Waiting for both players..."
+
+[node name="YourNumberLabel" type="Label" parent="Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 28.0)
+theme_type_variation = &"HintLabel"
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text = "Your number: not picked yet"
 
 [node name="NumberLabel" type="Label" parent="Margin/Content"]
 layout_mode = 2
@@ -89,23 +99,62 @@ size_flags_horizontal = 3
 text = "+10"
 theme_override_font_sizes/font_size = 22
 
-[node name="GuessButton" type="Button" parent="Margin/Content"]
+[node name="ActionButton" type="Button" parent="Margin/Content"]
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 custom_minimum_size = Vector2(0.0, 76.0)
-text = "Guess"
+text = "Lock In"
 
-[node name="HistoryCard" type="PanelContainer" parent="Margin/Content"]
+[node name="Histories" type="HBoxContainer" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 220.0)
+custom_minimum_size = Vector2(0.0, 250.0)
+theme_override_constants/separation = 10
 
-[node name="HistoryLabel" type="Label" parent="Margin/Content/HistoryCard"]
+[node name="MyGuessesCard" type="PanelContainer" parent="Margin/Content/Histories"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Box" type="VBoxContainer" parent="Margin/Content/Histories/MyGuessesCard"]
+layout_mode = 2
+
+[node name="MyGuessesTitle" type="Label" parent="Margin/Content/Histories/MyGuessesCard/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 28.0)
+theme_type_variation = &"HintLabel"
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+clip_text = true
+text = "Your guesses"
+
+[node name="MyGuessesLabel" type="Label" parent="Margin/Content/Histories/MyGuessesCard/Box"]
 layout_mode = 2
 custom_minimum_size = Vector2(0.0, 200.0)
 theme_override_font_sizes/font_size = 18
-horizontal_alignment = 0
-vertical_alignment = 0
-autowrap_mode = 3
+horizontal_alignment = 1
+clip_text = true
+text = ""
+
+[node name="TheirGuessesCard" type="PanelContainer" parent="Margin/Content/Histories"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Box" type="VBoxContainer" parent="Margin/Content/Histories/TheirGuessesCard"]
+layout_mode = 2
+
+[node name="TheirGuessesTitle" type="Label" parent="Margin/Content/Histories/TheirGuessesCard/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 28.0)
+theme_type_variation = &"HintLabel"
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+clip_text = true
+text = "Their guesses"
+
+[node name="TheirGuessesLabel" type="Label" parent="Margin/Content/Histories/TheirGuessesCard/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0.0, 200.0)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
 clip_text = true
 text = ""
 
@@ -159,7 +208,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 clip_text = true
-text = "Round over"
+text = ""
 
 [node name="WinnerLabel" type="Label" parent="ResultPanel/Center/Card/Box"]
 layout_mode = 2
@@ -208,7 +257,7 @@ text = "Main Menu"
 [connection signal="pressed" from="Margin/Content/Picker/Minus1Button" to="." method="on_minus_1_button_pressed"]
 [connection signal="pressed" from="Margin/Content/Picker/Plus1Button" to="." method="on_plus_1_button_pressed"]
 [connection signal="pressed" from="Margin/Content/Picker/Plus10Button" to="." method="on_plus_10_button_pressed"]
-[connection signal="pressed" from="Margin/Content/GuessButton" to="." method="on_guess_button_pressed"]
+[connection signal="pressed" from="Margin/Content/ActionButton" to="." method="on_action_button_pressed"]
 [connection signal="pressed" from="Margin/Content/LeaveButton" to="." method="on_leave_button_pressed"]
 [connection signal="pressed" from="ResultPanel/Center/Card/Box/LobbyButton" to="." method="on_lobby_button_pressed"]
 [connection signal="pressed" from="ResultPanel/Center/Card/Box/MenuButton" to="." method="on_menu_button_pressed"]

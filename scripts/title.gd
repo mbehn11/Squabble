@@ -1,4 +1,4 @@
-# The title screen shown when the game opens. PLAY goes to the main menu.
+# Title screen.
 # Generated with Claude Code (Claude Sonnet 5.5)
 extends Control
 

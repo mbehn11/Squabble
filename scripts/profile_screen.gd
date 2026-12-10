@@ -1,6 +1,5 @@
-# Shows the player's name, ID and game counts. The name is changed on the main menu.
-# The level card is a placeholder: levels are not built yet, so it is faded and says so.
-# Generated with Claude Code (Claude Haiku 5.5)
+# Shows the player's name, ID and game counts.
+# Generated with Claude Code (Claude Sonnet 5.5)
 extends Control
 
 @onready var name_label: Label = $Margin/Content/NameCard/Box/NameLabel
@@ -18,7 +17,6 @@ func _exit_tree() -> void:
 	Profile.changed.disconnect(show_stats)
 
 
-# Generated with Claude Code (Claude Haiku 5.5)
 func show_stats() -> void:
 	if Profile.has_name():
 		name_label.text = Profile.username

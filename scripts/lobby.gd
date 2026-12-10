@@ -1,5 +1,5 @@
-# Shows the room name and both players. Only the host can start, and only once the second player is in.
-# Generated with Claude Code (Claude Haiku 5.5)
+# Shows the room and players. Only the host can start, once both are in.
+# Generated with Claude Code (Claude Sonnet 5.5)
 extends Control
 
 @onready var status_label: Label = $Margin/Content/StatusLabel
@@ -20,11 +20,10 @@ func _exit_tree() -> void:
 	Net.room_closed.disconnect(on_room_closed)
 
 
-# Generated with Claude Code (Claude Haiku 5.5)
 func show_room() -> void:
 	room_name_label.text = Net.room_name
 	player_count_label.text = "Players %d / %d" % [Net.roster.size(), Net.MAX_PLAYERS]
-	# Sorted by peer ID so the host (peer 1) is listed first in both windows.
+	# Host (peer 1) is listed first.
 	var peer_ids := Net.roster.keys()
 	peer_ids.sort()
 	var player_lines: PackedStringArray = []
@@ -40,7 +39,6 @@ func show_room() -> void:
 		status_label.text = "Waiting for the second player..."
 
 
-# Generated with Claude Code (Claude Haiku 5.5)
 func on_room_closed(reason: String) -> void:
 	status_label.text = reason
 	start_button.disabled = true

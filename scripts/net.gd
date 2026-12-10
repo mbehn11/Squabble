@@ -1,7 +1,5 @@
-# Room networking over ENet. One player opens a named room and the other joins it; the host checks
-# every join request and keeps the player list. While a room is open, the host also announces it
-# once a second so the Join Room screen can list it (see room_finder.gd).
-# Generated with Claude Code (Claude Haiku 5.5)
+# Room networking over ENet. The host checks join requests, keeps the player list and announces the room.
+# Generated with Claude Code (Claude Sonnet 5.5)
 extends Node
 
 signal roster_changed
@@ -24,11 +22,11 @@ var roster: Dictionary = {}
 var player_ids: Dictionary = {}
 var connect_timeout_at := 0
 
-# Host only: sends the "room open" message.
 var announcer: PacketPeerUDP = null
 var seconds_to_next_announcement := 0.0
 
 
+# Docs: https://docs.godotengine.org/en/4.5/classes/class_multiplayerapi.html#class-multiplayerapi-signal-peer-disconnected
 func _ready() -> void:
 	multiplayer.peer_disconnected.connect(on_peer_disconnected)
 	multiplayer.connected_to_server.connect(on_connected_to_server)
@@ -42,7 +40,6 @@ func _process(delta: float) -> void:
 		if seconds_to_next_announcement <= 0.0:
 			announce_room()
 			seconds_to_next_announcement = ANNOUNCE_EVERY_SECONDS
-	# Stop waiting if the host never answers.
 	if connect_timeout_at > 0 and Time.get_ticks_msec() > connect_timeout_at:
 		connect_timeout_at = 0
 		var peer := multiplayer.multiplayer_peer
@@ -63,13 +60,12 @@ static func clean_room_name(raw_name: String) -> String:
 	return raw_name.strip_edges().substr(0, MAX_ROOM_NAME_LENGTH)
 
 
-# Opening and joining a room
-
 func host_room(new_room_name: String) -> Error:
 	var clean_name := clean_room_name(new_room_name)
 	if clean_name == "" or not Profile.has_name():
 		return ERR_INVALID_PARAMETER
 	close()
+	# Docs: https://docs.godotengine.org/en/4.5/classes/class_enetmultiplayerpeer.html#class-enetmultiplayerpeer-method-create-server
 	var peer := ENetMultiplayerPeer.new()
 	var error := peer.create_server(GAME_PORT, MAX_PLAYERS)
 	if error != OK:
@@ -81,6 +77,7 @@ func host_room(new_room_name: String) -> Error:
 	my_name = Profile.username
 	roster = {multiplayer.get_unique_id(): my_name}
 	player_ids = {multiplayer.get_unique_id(): Profile.player_id}
+	# Docs: https://docs.godotengine.org/en/4.5/classes/class_packetpeerudp.html#class-packetpeerudp-method-set-broadcast-enabled
 	announcer = PacketPeerUDP.new()
 	announcer.set_broadcast_enabled(true)
 	seconds_to_next_announcement = 0.0
@@ -88,11 +85,11 @@ func host_room(new_room_name: String) -> Error:
 	return OK
 
 
-# room is one entry from RoomFinder.rooms.
 func join_room(room: Dictionary) -> Error:
 	if not Profile.has_name():
 		return ERR_INVALID_PARAMETER
 	close()
+	# Docs: https://docs.godotengine.org/en/4.5/classes/class_enetmultiplayerpeer.html#class-enetmultiplayerpeer-method-create-client
 	var peer := ENetMultiplayerPeer.new()
 	var error := peer.create_client(str(room["address"]), GAME_PORT)
 	if error != OK:
@@ -120,9 +117,7 @@ func close() -> void:
 	player_ids = {}
 
 
-# Announcing the room
-
-# Sent to this computer and to the whole Wi-Fi, so the room shows up in both places.
+# Sent to this computer and the whole Wi-Fi.
 func announce_room() -> void:
 	var message := JSON.stringify({
 		"game": "squabble",
@@ -134,8 +129,6 @@ func announce_room() -> void:
 		announcer.set_dest_address(address, RoomFinder.PORT)
 		announcer.put_packet(message)
 
-
-# Guest side
 
 func on_connected_to_server() -> void:
 	connect_timeout_at = 0
@@ -152,8 +145,6 @@ func on_server_disconnected() -> void:
 	room_closed.emit("The host left the room.")
 
 
-# Host side
-
 func on_peer_disconnected(peer_id: int) -> void:
 	if not is_host:
 		return
@@ -162,11 +153,13 @@ func on_peer_disconnected(peer_id: int) -> void:
 		send_roster()
 
 
-# A guest asks to join. Any window can send this, so the host checks the room size and the name.
+# Docs: https://docs.godotengine.org/en/4.5/tutorials/networking/high_level_multiplayer.html#remote-procedure-calls
+# Any window can call this, so the host checks it.
 @rpc("any_peer", "reliable")
 func request_join(player_name: String, player_id: String) -> void:
 	if not is_host:
 		return
+	# Docs: https://docs.godotengine.org/en/4.5/classes/class_multiplayerapi.html#class-multiplayerapi-method-get-remote-sender-id
 	var sender_id := multiplayer.get_remote_sender_id()
 	var clean_name := Profile.clean_name(player_name)
 	var reason := ""
@@ -189,8 +182,9 @@ func send_roster() -> void:
 	receive_roster.rpc(room_name, roster, player_ids)
 
 
-# Waits a moment so the rejection message arrives before the guest is dropped.
+# Lets the rejection arrive before dropping the guest.
 func disconnect_after_delay(peer_id: int) -> void:
+	# Docs: https://docs.godotengine.org/en/4.5/classes/class_scenetree.html#class-scenetree-method-create-timer
 	get_tree().create_timer(0.3).timeout.connect(disconnect_peer.bind(peer_id))
 
 
@@ -199,7 +193,7 @@ func disconnect_peer(peer_id: int) -> void:
 		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
 
 
-# Sent by the host to both windows. The guest's first roster means it was let in.
+# A guest's first roster means it was let in.
 @rpc("authority", "reliable", "call_local")
 func receive_roster(new_room_name: String, new_roster: Dictionary, new_player_ids: Dictionary) -> void:
 	room_name = new_room_name
@@ -217,12 +211,12 @@ func reject_join(reason: String) -> void:
 	connection_failed.emit(reason)
 
 
-# Host only: moves both windows to the same screen.
 func go_to_scene(scene_path: String) -> void:
 	if is_host:
 		change_scene_everywhere.rpc(scene_path)
 
 
+# Docs: https://docs.godotengine.org/en/4.5/classes/class_scenetree.html#class-scenetree-method-change-scene-to-file
 @rpc("authority", "reliable", "call_local")
 func change_scene_everywhere(scene_path: String) -> void:
 	get_tree().change_scene_to_file(scene_path)

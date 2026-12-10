@@ -1,10 +1,9 @@
-# Saves and loads player profiles in Firebase Realtime Database over HTTPRequest.
-# Each player signs in anonymously, and the sign-in is kept so the same player comes back next launch.
+# Signs in to Firebase and reads and writes profiles.
 # Generated with Claude Code (Claude Sonnet 5.5)
 extends Node
 
 const CONFIG_PATH := "res://firebase/firebase_config.json"
-# A Firebase sign-in lasts an hour; renew it after 50 minutes to be safe.
+# Sign-ins last an hour; renew after 50 minutes.
 const SIGN_IN_LIFETIME_MS := 50 * 60 * 1000
 
 var api_key := ""
@@ -21,15 +20,15 @@ func _ready() -> void:
 	api_key = config["apiKey"]
 	database_url = config["databaseURL"]
 	for argument in OS.get_cmdline_user_args():
-		# A second window on the same computer passes --profile=<name> to be a different player.
+		# --profile=<name> makes a second window a different player.
 		if argument.begins_with("--profile="):
 			sign_in_path = "user://sign_in_%s.json" % argument.substr("--profile=".length()).validate_filename()
-		# The offline tests pass --offline so they never touch the network.
+		# --offline skips Firebase.
 		if argument == "--offline":
 			offline = true
 
 
-# Signs in with the saved player, or makes a new anonymous player the first time.
+# Signs in as the saved player, or a new anonymous one.
 func sign_in() -> bool:
 	if id_token != "" and Time.get_ticks_msec() - signed_in_at < SIGN_IN_LIFETIME_MS:
 		return true
@@ -38,11 +37,13 @@ func sign_in() -> bool:
 	var response: Dictionary
 	if FileAccess.file_exists(sign_in_path):
 		var saved_token := FileAccess.get_file_as_string(sign_in_path)
+		# Docs: https://firebase.google.com/docs/reference/rest/auth#section-refresh-token
 		response = await send("https://securetoken.googleapis.com/v1/token?key=" + api_key, HTTPClient.METHOD_POST,
 			"grant_type=refresh_token&refresh_token=" + saved_token.uri_encode(), "application/x-www-form-urlencoded")
 		if response["ok"]:
 			save_sign_in(response["data"]["user_id"], response["data"]["id_token"], response["data"]["refresh_token"])
 			return true
+	# Docs: https://firebase.google.com/docs/reference/rest/auth#section-sign-in-anonymously
 	response = await send("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + api_key, HTTPClient.METHOD_POST,
 		JSON.stringify({"returnSecureToken": true}))
 	if not response["ok"]:
@@ -55,12 +56,13 @@ func save_sign_in(new_uid: String, new_id_token: String, refresh_token: String) 
 	uid = new_uid
 	id_token = new_id_token
 	signed_in_at = Time.get_ticks_msec()
+	# Docs: https://docs.godotengine.org/en/4.5/classes/class_fileaccess.html and https://docs.godotengine.org/en/4.5/tutorials/io/data_paths.html
 	var sign_in_file := FileAccess.open(sign_in_path, FileAccess.WRITE)
 	sign_in_file.store_string(refresh_token)
 	sign_in_file.close()
 
 
-# Returns the value stored at the path, or null if there is none or the read failed.
+# Returns null if nothing is there or the read fails.
 func read(path: String) -> Variant:
 	if not await sign_in():
 		return null
@@ -75,12 +77,14 @@ func write(path: String, value: Dictionary) -> bool:
 	return response["ok"]
 
 
+# Docs: https://firebase.google.com/docs/database/rest/start and https://firebase.google.com/docs/database/rest/auth
 func database_link(path: String) -> String:
 	return "%s/%s.json?auth=%s" % [database_url, path, id_token]
 
 
-# Sends one web request and waits for the answer. Returns {ok, data}.
+# Returns {ok, data}.
 func send(url: String, method: int, body := "", content_type := "application/json") -> Dictionary:
+	# Docs: https://docs.godotengine.org/en/4.5/classes/class_httprequest.html#class-httprequest-method-request
 	var request := HTTPRequest.new()
 	request.timeout = 10.0
 	add_child(request)

@@ -1,6 +1,5 @@
-# The player's profile: a permanent ID, a name and how many games they have played and won.
-# Saved in Firebase under profiles/<player's uid>, so it needs internet. Offline, nothing is saved.
-# Generated with Claude Code (Claude Haiku 5.5)
+# The player's ID, name and game counts, saved in Firebase.
+# Generated with Claude Code (Claude Sonnet 5.5)
 extends Node
 
 signal changed
@@ -28,7 +27,7 @@ func has_name() -> bool:
 	return username != ""
 
 
-# Trims the name and cuts it to the length limit. A blank name stays blank, so callers can reject it.
+# Blank names stay blank so callers can reject them.
 static func clean_name(raw_name: String) -> String:
 	return raw_name.strip_edges().substr(0, MAX_NAME_LENGTH)
 
@@ -52,8 +51,6 @@ func record_game_played(won: bool) -> void:
 	changed.emit()
 
 
-# Loads this player's profile from Firebase, or saves a new one the first time.
-# Generated with Claude Code (Claude Haiku 5.5)
 func load_profile() -> void:
 	is_online = await Firebase.sign_in()
 	is_loaded = true
@@ -71,8 +68,7 @@ func load_profile() -> void:
 	changed.emit()
 
 
-# One save at a time: a save asked for during another runs right after it,
-# so an older save can never land last and overwrite newer numbers.
+# One save at a time, so an older save can't overwrite a newer one.
 func save_profile() -> void:
 	if not is_online:
 		return

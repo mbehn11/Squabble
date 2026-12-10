@@ -1,6 +1,5 @@
-# Lists the rooms that are open on this computer or Wi-Fi. Pressing a room joins it.
-# There are four fixed room slots; empty ones stay in place but are hidden, so nothing moves.
-# Generated with Claude Code (Claude Haiku 5.5)
+# Lists open rooms. Pressing one joins it.
+# Generated with Claude Code (Claude Sonnet 5.5)
 extends Control
 
 var room_finder := RoomFinder.new()
@@ -10,7 +9,6 @@ var shown_rooms: Array = []
 @onready var room_buttons: Array[Node] = $Margin/Content/RoomsCard/Box.get_children()
 @onready var status_label: Label = $Margin/Content/StatusLabel
 
-# Generated with Claude Code (Claude Haiku 5.5)
 func _ready() -> void:
 	Net.joined_room.connect(on_joined_room)
 	Net.connection_failed.connect(on_connection_failed)
@@ -30,7 +28,6 @@ func _exit_tree() -> void:
 	Net.connection_failed.disconnect(on_connection_failed)
 
 
-# Generated with Claude Code (Claude Haiku 5.5)
 func show_rooms() -> void:
 	shown_rooms = room_finder.sorted_rooms()
 	if shown_rooms.is_empty():
@@ -41,8 +38,7 @@ func show_rooms() -> void:
 		show_room_in_slot(room_buttons[slot], slot)
 
 
-# An empty slot is made invisible instead of hidden, so the list never changes size.
-# Generated with Claude Code (Claude Haiku 5.5)
+# Empty slots go invisible so the list never changes size.
 func show_room_in_slot(button: Button, slot: int) -> void:
 	if slot >= shown_rooms.size():
 		button.text = ""
@@ -59,7 +55,6 @@ func show_room_in_slot(button: Button, slot: int) -> void:
 	button.modulate.a = 1.0
 
 
-# Generated with Claude Code (Claude Haiku 5.5)
 func on_room_button_pressed(slot: int) -> void:
 	if slot >= shown_rooms.size():
 		return
