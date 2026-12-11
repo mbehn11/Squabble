@@ -1,5 +1,5 @@
 # Lists open rooms. Pressing one joins it.
-# Generated with Claude Code (Claude Sonnet 5.5)
+# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Control
 
 var room_finder := RoomFinder.new()

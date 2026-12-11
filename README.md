@@ -71,4 +71,6 @@ The code links to the relevant documentation in comments that start with `# Docs
 
 ## AI use
 
-I used Claude Code, Anthropic's AI coding agent, with Claude Sonnet 5.5 to generate this version of the project: the scripts, the scenes, the theme, the project settings, the Firebase setup and database rules, and this README. An earlier version of the project was built with Claude Haiku 5.5. Each script starts with a "Generated with Claude Code" line. I chose what to build, directed every change, and ran and reviewed the results.
+- **Service:** Claude (Sonnet 5.5) by Anthropic.
+- **Nature:** generated and edited code, scenes and documentation at my direction.
+- **Scope:** every script (each has an "AI use" note in its header), the scenes, the theme, the project settings, the Firebase database rules, and this README, which Claude drafted. I chose what to build, directed every change, and ran and reviewed the results.

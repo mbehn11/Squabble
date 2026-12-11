@@ -1,5 +1,5 @@
 # Signs in to Firebase and reads and writes profiles.
-# Generated with Claude Code (Claude Sonnet 5.5)
+# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Node
 
 const CONFIG_PATH := "res://firebase/firebase_config.json"

@@ -1,6 +1,6 @@
 # The guessing game. Each player picks a secret number, then they take turns guessing
 # each other's. The first to guess right wins. The host holds both secrets and checks every turn.
-# Generated with Claude Code (Claude Sonnet 5.5)
+# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Control
 
 enum Phase { WAITING, PICKING, GUESSING, OVER }

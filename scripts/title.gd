@@ -1,5 +1,4 @@
 # Title screen.
-# Generated with Claude Code (Claude Sonnet 5.5)
 extends Control
 
 

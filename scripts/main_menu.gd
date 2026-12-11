@@ -1,5 +1,5 @@
 # Main menu. A name is required before creating or joining a room.
-# Generated with Claude Code (Claude Sonnet 5.5)
+# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Control
 
 @onready var name_input: LineEdit = $Margin/Content/NameInput

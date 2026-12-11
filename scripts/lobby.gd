@@ -1,5 +1,5 @@
 # Shows the room and players. Only the host can start, once both are in.
-# Generated with Claude Code (Claude Sonnet 5.5)
+# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Control
 
 @onready var status_label: Label = $Margin/Content/StatusLabel

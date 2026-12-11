@@ -1,5 +1,5 @@
 # Opens a named room and goes to the lobby.
-# Generated with Claude Code (Claude Sonnet 5.5)
+# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Control
 
 @onready var room_name_input: LineEdit = $Margin/Content/RoomNameInput

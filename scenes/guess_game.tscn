@@ -1,6 +1,6 @@
-[gd_scene load_steps=1 format=3]
+[gd_scene load_steps=2 format=3 uid="uid://ci3y3ysqo3ihg"]
 
-[ext_resource type="Script" path="res://scripts/guess_game/guess_game.gd" id="script"]
+[ext_resource type="Script" uid="uid://bo67x8eelh65n" path="res://scripts/guess_game/guess_game.gd" id="script"]
 
 [node name="GuessGame" type="Control"]
 layout_mode = 3
@@ -28,86 +28,86 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="TitleLabel" type="Label" parent="Margin/Content"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-custom_minimum_size = Vector2(0.0, 40.0)
 theme_override_font_sizes/font_size = 32
+text = "Guess It"
 horizontal_alignment = 1
 clip_text = true
-text = "Guess It"
 
 [node name="StatusLabel" type="Label" parent="Margin/Content"]
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 52.0)
-theme_override_font_sizes/font_size = 20
 theme_type_variation = &"HintLabel"
+theme_override_font_sizes/font_size = 20
+text = "Waiting for both players..."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 clip_text = true
-text = "Waiting for both players..."
 
 [node name="YourNumberLabel" type="Label" parent="Margin/Content"]
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 28.0)
 theme_type_variation = &"HintLabel"
 theme_override_font_sizes/font_size = 18
+text = "Your number: not picked yet"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
-text = "Your number: not picked yet"
 
 [node name="NumberLabel" type="Label" parent="Margin/Content"]
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 84.0)
 theme_override_font_sizes/font_size = 64
+text = "50"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
-text = "50"
 
 [node name="Picker" type="HBoxContainer" parent="Margin/Content"]
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 72.0)
 theme_override_constants/separation = 10
 
 [node name="Minus10Button" type="Button" parent="Margin/Content/Picker"]
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 72.0)
 size_flags_horizontal = 3
-text = "-10"
 theme_override_font_sizes/font_size = 22
+text = "-10"
 
 [node name="Minus1Button" type="Button" parent="Margin/Content/Picker"]
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 72.0)
 size_flags_horizontal = 3
-text = "-1"
 theme_override_font_sizes/font_size = 22
+text = "-1"
 
 [node name="Plus1Button" type="Button" parent="Margin/Content/Picker"]
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 72.0)
 size_flags_horizontal = 3
-text = "+1"
 theme_override_font_sizes/font_size = 22
+text = "+1"
 
 [node name="Plus10Button" type="Button" parent="Margin/Content/Picker"]
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 72.0)
 size_flags_horizontal = 3
-text = "+10"
 theme_override_font_sizes/font_size = 22
+text = "+10"
 
 [node name="ActionButton" type="Button" parent="Margin/Content"]
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-custom_minimum_size = Vector2(0.0, 76.0)
 text = "Lock In"
 
 [node name="Histories" type="HBoxContainer" parent="Margin/Content"]
+custom_minimum_size = Vector2(0, 250)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 250.0)
 theme_override_constants/separation = 10
 
 [node name="MyGuessesCard" type="PanelContainer" parent="Margin/Content/Histories"]
@@ -118,21 +118,20 @@ size_flags_horizontal = 3
 layout_mode = 2
 
 [node name="MyGuessesTitle" type="Label" parent="Margin/Content/Histories/MyGuessesCard/Box"]
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 28.0)
 theme_type_variation = &"HintLabel"
 theme_override_font_sizes/font_size = 18
+text = "Your guesses"
 horizontal_alignment = 1
 clip_text = true
-text = "Your guesses"
 
 [node name="MyGuessesLabel" type="Label" parent="Margin/Content/Histories/MyGuessesCard/Box"]
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 200.0)
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 clip_text = true
-text = ""
 
 [node name="TheirGuessesCard" type="PanelContainer" parent="Margin/Content/Histories"]
 layout_mode = 2
@@ -142,25 +141,24 @@ size_flags_horizontal = 3
 layout_mode = 2
 
 [node name="TheirGuessesTitle" type="Label" parent="Margin/Content/Histories/TheirGuessesCard/Box"]
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 28.0)
 theme_type_variation = &"HintLabel"
 theme_override_font_sizes/font_size = 18
+text = "Their guesses"
 horizontal_alignment = 1
 clip_text = true
-text = "Their guesses"
 
 [node name="TheirGuessesLabel" type="Label" parent="Margin/Content/Histories/TheirGuessesCard/Box"]
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 200.0)
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 clip_text = true
-text = ""
 
 [node name="LeaveButton" type="Button" parent="Margin/Content"]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 56.0)
 text = "Leave"
 
 [node name="ResultPanel" type="Control" parent="."]
@@ -173,84 +171,80 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Dim" type="ColorRect" parent="ResultPanel"]
-mouse_filter = 0
-color = Color(0.0, 0.0, 0.0, 0.7)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
 
 [node name="Center" type="CenterContainer" parent="ResultPanel"]
-mouse_filter = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="Card" type="PanelContainer" parent="ResultPanel/Center"]
+custom_minimum_size = Vector2(330, 460)
 layout_mode = 2
-custom_minimum_size = Vector2(330.0, 460.0)
 
 [node name="Box" type="VBoxContainer" parent="ResultPanel/Center/Card"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="RoundOverLabel" type="Label" parent="ResultPanel/Center/Card/Box"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-custom_minimum_size = Vector2(0.0, 48.0)
 theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 clip_text = true
-text = ""
 
 [node name="WinnerLabel" type="Label" parent="ResultPanel/Center/Card/Box"]
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 64.0)
 theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 clip_text = true
-text = ""
 
 [node name="SecretLabel" type="Label" parent="ResultPanel/Center/Card/Box"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 40.0)
+theme_type_variation = &"HintLabel"
 theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 clip_text = true
-text = ""
-theme_type_variation = &"HintLabel"
 
 [node name="LevelLabel" type="Label" parent="ResultPanel/Center/Card/Box"]
-layout_mode = 2
 modulate = Color(1, 1, 1, 0.5)
-custom_minimum_size = Vector2(0.0, 36.0)
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_type_variation = &"HintLabel"
 theme_override_font_sizes/font_size = 20
+text = "Levels are coming soon."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 clip_text = true
-text = "Levels are coming soon."
-theme_type_variation = &"HintLabel"
 
 [node name="LobbyButton" type="Button" parent="ResultPanel/Center/Card/Box"]
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 64.0)
 text = "Back to Lobby"
 
 [node name="MenuButton" type="Button" parent="ResultPanel/Center/Card/Box"]
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-custom_minimum_size = Vector2(0.0, 64.0)
 text = "Main Menu"
 
 [connection signal="pressed" from="Margin/Content/Picker/Minus10Button" to="." method="on_minus_10_button_pressed"]

@@ -1,5 +1,5 @@
 # Listens for hosts' "room open" messages and keeps the room list.
-# Generated with Claude Code (Claude Sonnet 5.5)
+# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 class_name RoomFinder
 extends RefCounted
 

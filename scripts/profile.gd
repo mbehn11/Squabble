@@ -1,5 +1,5 @@
 # The player's ID, name and game counts, saved in Firebase.
-# Generated with Claude Code (Claude Sonnet 5.5)
+# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Node
 
 signal changed

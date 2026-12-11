@@ -1,5 +1,5 @@
 # Room networking over ENet. The host checks join requests, keeps the player list and announces the room.
-# Generated with Claude Code (Claude Sonnet 5.5)
+# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Node
 
 signal roster_changed
