@@ -1,5 +1,4 @@
 # Shows the player's name, ID and game counts.
-# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Control
 
 @onready var name_label: Label = $Margin/Content/NameCard/Box/NameLabel

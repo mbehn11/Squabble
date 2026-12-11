@@ -1,6 +1,6 @@
 # Squabble
 
-Squabble is a small two-player guessing game built in Godot 4.5.1 with GDScript. One player opens a room and gives it a name, and the other player finds that room in a list and joins it. Each player picks a secret number between 1 and 100, then they take turns guessing each other's number. Every guess gets a hint of too low or too high, and the first player to guess the other's number wins. There are no ties.
+Squabble is a small guessing game for two or four players, built in Godot 4.5.1 with GDScript. One player opens a room and gives it a name, and the others find that room in a list and join it. With two players it is 1 vs 1, and with four players it is 2 vs 2. Each team has one secret number between 1 and 100, picked by the team's captain. Players take turns guessing the other team's number, and every guess gets a hint of too low or too high. The first correct guess wins for the whole team. There are no ties.
 
 I built it as my senior capstone prototype. The goal was a simple, working multiplayer game that I can explain from top to bottom, not a finished product. It runs as two Godot windows on one computer, or on two devices on the same Wi-Fi.
 
@@ -13,13 +13,15 @@ Open the project in Godot 4.5.1. To get two players on one computer, go to Debug
 --position 760,80 -- --profile=player2
 ```
 
-Press F5 and both windows open on the title screen. Press Play in each one and type a name. In one window choose Create Room, type a room name and open it. In the other window choose Join Room and pick that room from the list. Once both players are in the lobby, the host presses Start Game.
+Press F5 and both windows open on the title screen. Press Play in each one. A new player lands on the login screen, where they pick a username that nobody else has. In one window choose Create Room, type a room name and open it. In the other window choose Join Room and pick that room from the list. Once both players are in the lobby, the host presses Start Game.
 
 ## How it works
 
+**Usernames.** On first launch the player picks a username on the login screen. The game claims it by writing `usernames/<name in lowercase>` with the player's uid. The database rules refuse that write if the name already exists, so two players can't take the same name, even at the same moment. The profile's username must match the claim, so a modified copy of the game can't skip the check. Names are 3 to 14 letters, numbers, `_` or `-`. With no internet, a name is accepted but checked the next time the game connects, and if it turns out to be taken the player picks another. Inside a room, two players can't share a name either.
+
 **Networking.** The game uses Godot's [high-level multiplayer](https://docs.godotengine.org/en/4.5/tutorials/networking/high_level_multiplayer.html) with an [ENetMultiplayerPeer](https://docs.godotengine.org/en/4.5/classes/class_enetmultiplayerpeer.html). [ENet](http://enet.bespin.org/) is a networking library that sends messages over UDP and adds reliable, in-order delivery on top. The player who opens the room runs the server with [`create_server`](https://docs.godotengine.org/en/4.5/classes/class_enetmultiplayerpeer.html#class-enetmultiplayerpeer-method-create-server). The other player connects with [`create_client`](https://docs.godotengine.org/en/4.5/classes/class_enetmultiplayerpeer.html#class-enetmultiplayerpeer-method-create-client).
 
-**The host decides everything.** The two windows talk through [remote procedure calls](https://docs.godotengine.org/en/4.5/tutorials/networking/high_level_multiplayer.html#remote-procedure-calls) (functions marked `@rpc`). The guest only sends requests, such as asking to join or sending a guess. The host checks each request, using [`get_remote_sender_id`](https://docs.godotengine.org/en/4.5/classes/class_multiplayerapi.html#class-multiplayerapi-method-get-remote-sender-id) to see who sent it, then tells both windows what happened. Both secret numbers are sent to the host, which checks every guess and whose turn it is. A guess sent out of turn is ignored, and neither player sees the other's number until the game is over.
+**The host decides everything.** The two windows talk through [remote procedure calls](https://docs.godotengine.org/en/4.5/tutorials/networking/high_level_multiplayer.html#remote-procedure-calls) (functions marked `@rpc`). The other players only send requests, such as asking to join or sending a guess. The host checks each request, using [`get_remote_sender_id`](https://docs.godotengine.org/en/4.5/classes/class_multiplayerapi.html#class-multiplayerapi-method-get-remote-sender-id) to see who sent it, then tells both windows what happened. Each team's captain sends the team's secret number to the host, which checks every guess and whose turn it is. A guess sent out of turn is ignored, and neither team sees the other's number until the game is over. Teams follow join order (host, second, third, fourth are teams A, B, A, B), and turns go A, B, A, B.
 
 **Finding a room.** Instead of typing an address, the host broadcasts a short "room open" message once a second with a [PacketPeerUDP](https://docs.godotengine.org/en/4.5/classes/class_packetpeerudp.html). It carries the room's name and how many players are in it. The Join Room screen listens on another port and shows each room as a button. If a room stops sending messages for a few seconds, it drops off the list.
 
@@ -29,9 +31,9 @@ Press F5 and both windows open on the title screen. Press Play in each one and t
 
 ## What works and what doesn't yet
 
-Right now you can open and find rooms, join them, wait in the lobby, pick secret numbers, take turns guessing until one player wins, and see the result. A room that already has two players shows as full and turns anyone else away. Names are required, and each player's games played and won are saved and come back when the game is reopened.
+Right now you can pick a unique username, open and find rooms, join them, wait in the lobby, pick secret numbers, take turns guessing until one team wins, and see the result. The host can start with two players (1 vs 1) or four (2 vs 2). A room with four players shows as full and turns anyone else away. If a player leaves mid-game, everyone goes back to the lobby. Usernames are unique and not case-sensitive, so Ana and ana are the same name. The title screen also has a credits screen. Each player's games played and won are saved and come back when the game is reopened.
 
-Levels and experience points are not built yet. The profile and result screens show a faded placeholder for them. Rooms hold two players for now, and I'd like to support up to four later. The game only works on the same computer or the same Wi-Fi, profiles need an internet connection to be saved, and I have not tested it on real phones yet.
+Levels and experience points are not built yet. The profile and result screens show a faded placeholder for them. A mode picker and a game picker are planned next. The game only works on the same computer or the same Wi-Fi, profiles need an internet connection to be saved, and I have not tested it on real phones yet.
 
 ## How the code is organized
 
@@ -41,12 +43,12 @@ Levels and experience points are not built yet. The profile and result screens s
 | `scripts/net.gd` | Opens and joins rooms over ENet, checks join requests, keeps the player list, moves both windows between screens, and announces open rooms. |
 | `scripts/room_finder.gd` | Listens for room announcements and keeps the list the Join Room screen shows. |
 | `scripts/firebase.gd` | Anonymous sign-in, and reading and writing profiles in the database. |
-| `scripts/profile.gd` | The player's ID, name and game counts. |
+| `scripts/profile.gd` | The player's unique username, ID and game counts. Claims the username in the database so no two players share one. |
 | `scripts/guess_game/guess_rules.gd` | The rules: judging a guess as too low, too high or correct. |
 | `scripts/guess_game/guess_game.gd` | The game screen and the messages between host and guest. |
-| `scripts/title.gd`, `main_menu.gd`, `create_room.gd`, `join_room.gd`, `lobby.gd`, `profile_screen.gd` | One script per screen. |
+| `scripts/title.gd`, `login.gd`, `credits.gd`, `main_menu.gd`, `create_room.gd`, `join_room.gd`, `lobby.gd`, `profile_screen.gd` | One script per screen. |
 | `scenes/` | One scene per screen, plus `theme.tres` with the colours and button styles. |
-| `firebase/` | The Firebase project's public settings and a copy of the database rules. |
+| `firebase/` | The Firebase project's public settings and a copy of the database rules. The rules in the Firebase console must match this copy, or usernames can't be claimed. |
 
 The code links to the relevant documentation in comments that start with `# Docs:`, next to the built-in functions it relies on.
 

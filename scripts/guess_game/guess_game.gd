@@ -1,5 +1,6 @@
-# The guessing game. Each player picks a secret number, then they take turns guessing
-# each other's. The first to guess right wins. The host holds both secrets and checks every turn.
+# The guessing game for two teams (1v1 or 2v2). Each team has one secret number, picked by its captain.
+# Players take turns guessing the other team's number, and the first correct guess wins for the whole team.
+# The host holds both secrets and checks every turn.
 # AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Control
 
@@ -9,8 +10,11 @@ const START_NUMBER := 50
 const HISTORY_LINES := 8
 
 var phase := Phase.WAITING
+# players is the turn order, and team_of maps each player to team 0 or 1.
 var players: Array[int] = []
+var team_of := {}
 var ready_players := {}
+# secret_numbers is keyed by team, not by player.
 var secret_numbers := {}
 var turn_index := 0
 var my_secret := 0
@@ -45,8 +49,8 @@ func _ready() -> void:
 		return
 	if Net.is_host:
 		ready_players[multiplayer.get_unique_id()] = true
-		start_when_both_ready()
-		status_label.text = "Waiting for the other player..."
+		start_when_everyone_ready()
+		status_label.text = "Waiting for the other players..."
 	else:
 		tell_host_ready.rpc_id(1)
 		status_label.text = "Waiting for the host..."
@@ -62,11 +66,11 @@ func _exit_tree() -> void:
 func tell_host_ready() -> void:
 	if Net.is_host:
 		ready_players[multiplayer.get_remote_sender_id()] = true
-		start_when_both_ready()
+		start_when_everyone_ready()
 
 
-func start_when_both_ready() -> void:
-	if phase != Phase.WAITING or not Net.is_host or not Net.is_full():
+func start_when_everyone_ready() -> void:
+	if phase != Phase.WAITING or not Net.is_host or not Net.can_start():
 		return
 	var peer_ids: Array[int] = []
 	for peer_id in Net.roster.keys():
@@ -83,19 +87,27 @@ func start_when_both_ready() -> void:
 @rpc("authority", "reliable", "call_local")
 func start_picking(peer_ids: Array) -> void:
 	players.clear()
+	team_of.clear()
 	for peer_id in peer_ids:
 		players.append(int(peer_id))
+		team_of[int(peer_id)] = Net.team_of(int(peer_id))
 	phase = Phase.PICKING
 	action_button.text = "Lock In"
-	action_button.disabled = false
-	status_label.text = "Pick a number for %s to guess." % opponent_name()
+	your_number_label.text = team_prefix() + "Your number: not picked yet"
+	if i_am_captain():
+		action_button.disabled = false
+		status_label.text = "Pick a number for %s to guess." % opponent_label()
+	else:
+		action_button.disabled = true
+		your_number_label.text = team_prefix().trim_suffix(" · ")
+		status_label.text = "%s picks your team's number." % name_of(captain_of(my_team()))
 
 
 func lock_in_secret() -> void:
 	my_secret = dial_number
 	action_button.disabled = true
-	your_number_label.text = "Your number: %d" % my_secret
-	status_label.text = "Waiting for %s to pick..." % opponent_name()
+	your_number_label.text = team_prefix() + "Your number: %d" % my_secret
+	status_label.text = "Waiting for %s to pick..." % opponent_label()
 	if Net.is_host:
 		store_secret(multiplayer.get_unique_id(), my_secret)
 	else:
@@ -108,12 +120,15 @@ func send_secret(secret_number: int) -> void:
 		store_secret(multiplayer.get_remote_sender_id(), secret_number)
 
 
-# Host: once both secrets are in, a random player goes first.
+# Host: only a team's captain sets its number. Once both teams have one, a random player goes first.
 func store_secret(peer_id: int, secret_number: int) -> void:
 	if phase != Phase.PICKING or not players.has(peer_id):
 		return
-	secret_numbers[peer_id] = clampi(secret_number, 1, GuessRules.MAX_NUMBER)
-	if secret_numbers.size() == players.size():
+	var team: int = team_of[peer_id]
+	if captain_of(team) != peer_id or secret_numbers.has(team):
+		return
+	secret_numbers[team] = clampi(secret_number, 1, GuessRules.MAX_NUMBER)
+	if secret_numbers.size() == 2:
 		start_guessing.rpc(randi() % players.size())
 
 
@@ -128,12 +143,15 @@ func start_guessing(first_turn: int) -> void:
 
 
 func show_turn() -> void:
-	var my_turn := players[turn_index] == multiplayer.get_unique_id()
+	var current: int = players[turn_index]
+	var my_turn := current == multiplayer.get_unique_id()
 	action_button.disabled = not my_turn
 	if my_turn:
-		status_label.text = "Your turn: guess %s's number." % opponent_name()
+		status_label.text = "Your turn: guess %s's number." % opponent_label()
+	elif team_of[current] == my_team():
+		status_label.text = "%s is guessing for your team..." % name_of(current)
 	else:
-		status_label.text = "%s is guessing your number..." % opponent_name()
+		status_label.text = "%s is guessing your number..." % name_of(current)
 
 
 func send_guess_to_host() -> void:
@@ -155,24 +173,24 @@ func judge_guess(peer_id: int, guess: int) -> void:
 	if phase != Phase.GUESSING or player_index != turn_index:
 		return
 	guess = clampi(guess, 1, GuessRules.MAX_NUMBER)
-	var opponent_secret: int = secret_numbers[players[1 - player_index]]
-	var hint := GuessRules.judge(guess, opponent_secret)
+	var team: int = team_of[peer_id]
+	var hint := GuessRules.judge(guess, secret_numbers[1 - team])
 	announce_guess.rpc(player_index, guess, int(hint))
 	if hint == GuessRules.Hint.CORRECT:
-		finish_game.rpc(player_index, secret_numbers[players[0]], secret_numbers[players[1]])
+		finish_game.rpc(team, secret_numbers[0], secret_numbers[1])
 
 
 @rpc("authority", "reliable", "call_local")
 func announce_guess(player_index: int, guess: int, hint: int) -> void:
 	var line := "%d  %s" % [guess, GuessRules.hint_text(hint as GuessRules.Hint)]
-	if players[player_index] == multiplayer.get_unique_id():
+	if team_of[players[player_index]] == my_team():
 		my_guesses.append(line)
 		my_guesses_label.text = last_lines(my_guesses)
 	else:
 		their_guesses.append(line)
 		their_guesses_label.text = last_lines(their_guesses)
 	if hint != GuessRules.Hint.CORRECT:
-		turn_index = 1 - player_index
+		turn_index = (player_index + 1) % players.size()
 		show_turn()
 
 
@@ -183,34 +201,37 @@ func last_lines(lines: PackedStringArray) -> String:
 # Ending the game
 
 @rpc("authority", "reliable", "call_local")
-func finish_game(winner_index: int, first_secret: int, second_secret: int) -> void:
+func finish_game(winning_team: int, team_0_secret: int, team_1_secret: int) -> void:
 	# Never count a game twice.
 	if phase == Phase.OVER:
 		return
 	phase = Phase.OVER
 	action_button.disabled = true
-	var my_index := players.find(multiplayer.get_unique_id())
-	var won := my_index == winner_index
+	var won := my_team() == winning_team
 	Profile.record_game_played(won)
-	var secrets := [first_secret, second_secret]
+	var secrets := [team_0_secret, team_1_secret]
+	var is_one_v_one := players.size() == 2
 	if won:
 		result_title_label.text = "You win!"
-		winner_label.text = "You guessed %s's number." % opponent_name()
+		winner_label.text = "You found their number." if is_one_v_one else "Your team found it."
 	else:
 		result_title_label.text = "You lose"
-		winner_label.text = "%s guessed your number." % opponent_name()
-	secret_label.text = "Yours: %d   ·   %s's: %d" % [secrets[my_index], opponent_name(), secrets[1 - my_index]]
+		winner_label.text = "They found your number." if is_one_v_one else "The other team found it."
+	secret_label.text = "Yours: %d   ·   Theirs: %d" % [secrets[my_team()], secrets[1 - my_team()]]
 	result_panel.visible = true
 
 
 # Disconnects
 
+# Someone left mid-game, so the host sends everyone back to the lobby.
 func on_roster_changed() -> void:
-	if Net.is_host and not Net.is_full() and phase != Phase.OVER:
-		phase = Phase.OVER
-		action_button.disabled = true
-		status_label.text = "The other player left."
-		get_tree().create_timer(2.0).timeout.connect(go_to_lobby)
+	if players.is_empty() or Net.roster.size() >= players.size() or phase == Phase.OVER:
+		return
+	phase = Phase.OVER
+	action_button.disabled = true
+	status_label.text = "A player left."
+	if Net.is_host:
+		get_tree().create_timer(2.0).timeout.connect(go_to_lobby_everywhere)
 
 
 func on_room_closed(reason: String) -> void:
@@ -220,9 +241,9 @@ func on_room_closed(reason: String) -> void:
 	get_tree().create_timer(2.0).timeout.connect(go_to_main_menu)
 
 
-func go_to_lobby() -> void:
+func go_to_lobby_everywhere() -> void:
 	if is_inside_tree():
-		get_tree().change_scene_to_file("res://scenes/lobby.tscn")
+		Net.go_to_scene("res://scenes/lobby.tscn")
 
 
 func go_to_main_menu() -> void:
@@ -230,11 +251,46 @@ func go_to_main_menu() -> void:
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
+func name_of(peer_id: int) -> String:
+	return str(Net.roster.get(peer_id, "A player"))
+
+
+# 1v1 only: the one other player.
 func opponent_name() -> String:
-	for peer_id in Net.roster.keys():
-		if int(peer_id) != multiplayer.get_unique_id():
-			return str(Net.roster[peer_id])
+	for peer_id in players:
+		if peer_id != multiplayer.get_unique_id():
+			return name_of(peer_id)
 	return "the other player"
+
+
+# A name in 1v1, or "the other team" in 2v2.
+func opponent_label() -> String:
+	if players.size() <= 2:
+		return opponent_name()
+	return "the other team"
+
+
+func my_team() -> int:
+	return team_of.get(multiplayer.get_unique_id(), 0)
+
+
+# The captain is the first player on the team, so the host captains team 0.
+func captain_of(team: int) -> int:
+	for peer_id in players:
+		if team_of[peer_id] == team:
+			return peer_id
+	return 0
+
+
+func i_am_captain() -> bool:
+	return captain_of(my_team()) == multiplayer.get_unique_id()
+
+
+# "Team A · " in 2v2, and nothing in 1v1.
+func team_prefix() -> String:
+	if players.size() <= 2:
+		return ""
+	return "Team %s · " % "AB"[my_team()]
 
 
 # Buttons

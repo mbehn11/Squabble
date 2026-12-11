@@ -42,7 +42,7 @@ text_overrun_behavior = 3
 layout_mode = 2
 custom_minimum_size = Vector2(0, 30)
 theme_type_variation = &"HintLabel"
-text = "A two-player guessing game"
+text = "A game for 2 or 4 players"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
@@ -52,18 +52,20 @@ text_overrun_behavior = 3
 layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
 theme_type_variation = &"HintLabel"
-text = "Your name"
+text = "Playing as"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="NameInput" type="LineEdit" parent="Margin/Content"]
+[node name="NameLabel" type="Label" parent="Margin/Content"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 72)
-placeholder_text = "Type your name"
-max_length = 14
-alignment = 1
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="CreateButton" type="Button" parent="Margin/Content"]
 layout_mode = 2

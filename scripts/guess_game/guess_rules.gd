@@ -1,5 +1,4 @@
 # Guessing game rules. No networking.
-# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 class_name GuessRules
 extends RefCounted
 

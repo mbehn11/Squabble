@@ -1,15 +1,26 @@
-# The player's ID, name and game counts, saved in Firebase.
+# The player's unique username, ID and game counts, saved in Firebase.
 # AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Node
 
 signal changed
+# Sent once load_profile has finished, online or not.
+signal loaded
 
 const ID_CHARS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const ID_LENGTH := 6
+const MIN_NAME_LENGTH := 3
 const MAX_NAME_LENGTH := 14
+const NAME_CHARS := "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-"
+
+enum Claim { OK, TAKEN, FAILED }
 
 var is_loaded := false
+# is_ready: load_profile has finished, so the saved username is known.
+var is_ready := false
 var is_online := false
+# Shown on the login screen, for example when a saved name turned out to be taken.
+var login_notice := ""
+# player_id: the short code shown to players. It is not the Firebase uid.
 var player_id := ""
 var username := ""
 var games_played := 0
@@ -18,6 +29,7 @@ var is_saving := false
 var save_waiting := false
 
 
+# Runs when the game starts, since Profile is an autoload.
 func _ready() -> void:
 	player_id = make_player_id()
 	load_profile()
@@ -27,22 +39,85 @@ func has_name() -> bool:
 	return username != ""
 
 
+func wait_until_loaded() -> void:
+	if not is_ready:
+		await loaded
+
+
 # Blank names stay blank so callers can reject them.
 static func clean_name(raw_name: String) -> String:
 	return raw_name.strip_edges().substr(0, MAX_NAME_LENGTH)
 
 
-func set_username(raw_name: String) -> bool:
+# Returns "" if the name is allowed, or a message saying what is wrong.
+static func username_problem(raw_name: String) -> String:
 	var new_name := clean_name(raw_name)
-	if new_name == "":
-		return false
-	if new_name != username:
-		username = new_name
+	if new_name.length() < MIN_NAME_LENGTH:
+		return "Use at least %d characters." % MIN_NAME_LENGTH
+	for character in new_name:
+		if not NAME_CHARS.contains(character):
+			return "Use only letters, numbers, _ and -."
+	return ""
+
+
+# "Ana" and "ana" are the same name, so claims are stored in lowercase.
+static func username_key(raw_name: String) -> String:
+	return clean_name(raw_name).to_lower()
+
+
+# Picks a username nobody else has. Returns "" on success, or a message for the player.
+func claim_username(raw_name: String) -> String:
+	var problem := username_problem(raw_name)
+	if problem != "":
+		return problem
+	var new_name := clean_name(raw_name)
+	# No internet means no way to check, so the name is checked the next time we connect.
+	if not is_online:
+		apply_username(new_name)
+		return ""
+	match await try_claim(new_name):
+		Claim.TAKEN:
+			return "That name is taken. Try another."
+		Claim.FAILED:
+			return "Could not check the name. Try again."
+	apply_username(new_name)
+	return ""
+
+
+func apply_username(new_name: String) -> void:
+	username = new_name
+	save_profile()
+	changed.emit()
+
+
+# Writes usernames/<name> = our uid. The database rules refuse the write if the name already exists,
+# so two players can never claim the same name, even at the same moment.
+func try_claim(new_name: String) -> Claim:
+	var path := "usernames/" + username_key(new_name)
+	if await Firebase.write(path, Firebase.uid):
+		return Claim.OK
+	var owner: Variant = await Firebase.read(path)
+	if owner == Firebase.uid:
+		return Claim.OK
+	if owner is String:
+		return Claim.TAKEN
+	return Claim.FAILED
+
+
+# Makes sure a saved name really belongs to us. Older profiles never claimed theirs.
+func reconcile_username() -> void:
+	if username_problem(username) != "":
+		login_notice = "Pick a new username (3 to 14 letters, numbers, _ or -)."
+		username = ""
 		save_profile()
-		changed.emit()
-	return true
+		return
+	if await try_claim(username) == Claim.TAKEN:
+		login_notice = "The name %s was taken. Pick another." % username
+		username = ""
+		save_profile()
 
 
+# Called by the game when it ends.
 func record_game_played(won: bool) -> void:
 	games_played += 1
 	if won:
@@ -51,11 +126,12 @@ func record_game_played(won: bool) -> void:
 	changed.emit()
 
 
+# Signs in first to get the uid, then loads profiles/<uid> or makes a new profile.
 func load_profile() -> void:
 	is_online = await Firebase.sign_in()
 	is_loaded = true
 	if not is_online:
-		changed.emit()
+		finish_loading()
 		return
 	var saved_data: Variant = await Firebase.read("profiles/" + Firebase.uid)
 	if saved_data is Dictionary:
@@ -65,6 +141,14 @@ func load_profile() -> void:
 		games_won = int(saved_data.get("games_won", 0))
 	else:
 		save_profile()
+	if username != "":
+		await reconcile_username()
+	finish_loading()
+
+
+func finish_loading() -> void:
+	is_ready = true
+	loaded.emit()
 	changed.emit()
 
 

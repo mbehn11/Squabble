@@ -3,7 +3,16 @@
 	"profiles": {
 	  "$uid": {
 		".read": "auth != null && auth.uid === $uid",
-		".write": "auth != null && auth.uid === $uid"
+		".write": "auth != null && auth.uid === $uid",
+		"username": {
+		  ".validate": "newData.isString() && (newData.val() === '' || root.child('usernames').child(newData.val().toLowerCase()).val() === auth.uid)"
+		}
+	  }
+	},
+	"usernames": {
+	  "$name": {
+		".read": "auth != null",
+		".write": "auth != null && $name.matches(/^[a-z0-9_-]{3,14}$/) && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))"
 	  }
 	}
   }
