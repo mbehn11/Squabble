@@ -13,7 +13,7 @@ func _ready() -> void:
 	status_label.text = Profile.login_notice
 	Profile.login_notice = ""
 	if status_label.text == "" and Profile.is_loaded and not Profile.is_online:
-		status_label.text = "No internet. Your name is checked when you connect."
+		status_label.text = "No internet. This name lasts until you close the game."
 	name_input.grab_focus()
 
 

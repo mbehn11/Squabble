@@ -1,4 +1,6 @@
 # Guessing game rules. No networking.
+# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
+# To rewrite this yourself: compare the guess to the secret, then use match to turn the result into words.
 class_name GuessRules
 extends RefCounted
 
