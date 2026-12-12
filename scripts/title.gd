@@ -1,6 +1,4 @@
 # Title screen.
-# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
-# To rewrite this yourself: connect each button's pressed signal to a function that calls change_scene_to_file.
 extends Control
 
 @onready var play_button: Button = $Margin/Content/PlayButton
