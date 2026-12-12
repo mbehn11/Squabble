@@ -31,7 +31,7 @@ Press F5 and both windows open on the title screen. Press Play in each one. A ne
 
 ## What works and what doesn't yet
 
-Right now you can pick a unique username, open and find rooms, join them, wait in the lobby, pick secret numbers, take turns guessing until one team wins, and see the result. The title screen has a How to Play screen with the rules. The main menu shows your username and a level bar in the top right. Each game gives 10 XP and a win adds 25 more. Level 2 starts at 50 XP, level 3 at 200, and so on (level L starts at 50 x (L-1)^2). XP is saved in your profile and shown on the profile screen and the result screen.
+Right now you can pick a unique username, open and find rooms, join them, wait in the lobby, pick secret numbers, take turns guessing until one team wins, and see the result. The title screen has a How to Play screen with the rules. The main menu shows your username and a level bar in the top right. Clicking that card opens the name screen to change your name: the new name is claimed first, then the old one is released so someone else can use it. Each game gives 10 XP and a win adds 25 more. Level 2 starts at 50 XP, level 3 at 200, and so on (level L starts at 50 x (L-1)^2). XP is saved in your profile and shown on the profile screen and the result screen.
 
 ### Look and feel
 

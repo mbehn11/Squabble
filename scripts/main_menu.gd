@@ -13,8 +13,10 @@ func _ready() -> void:
 	if Profile.is_ready and not Profile.has_name():
 		get_tree().change_scene_to_file.call_deferred("res://scenes/login.tscn")
 		return
+	Profile.is_changing_name = false
 	show_profile()
 	Profile.changed.connect(show_profile)
+	$PlayerCard.gui_input.connect(on_player_card_gui_input)
 
 
 func _exit_tree() -> void:
@@ -30,6 +32,13 @@ func show_profile() -> void:
 	level_label.text = "LEVEL %d" % Profile.level()
 	if Profile.is_loaded and not Profile.is_online:
 		status_label.text = "No internet: progress won't be saved."
+
+
+# Clicking the card in the corner opens the login screen to change the name.
+func on_player_card_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		Profile.is_changing_name = true
+		get_tree().change_scene_to_file("res://scenes/login.tscn")
 
 
 func on_create_button_pressed() -> void:

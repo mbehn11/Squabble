@@ -14,6 +14,11 @@ func _ready() -> void:
 	Profile.login_notice = ""
 	if status_label.text == "" and Profile.is_loaded and not Profile.is_online:
 		status_label.text = "No internet. This name lasts until you close the game."
+	if Profile.is_changing_name:
+		$Margin/Content/TitleLabel.text = "NEW NAME"
+		$Margin/Content/SubtitleLabel.text = "Choose a different username"
+		name_input.text = Profile.username
+		name_input.select_all()
 	name_input.grab_focus()
 
 
@@ -27,6 +32,7 @@ func on_continue_button_pressed() -> void:
 	if not is_inside_tree():
 		return
 	if problem == "":
+		Profile.is_changing_name = false
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 		return
 	status_label.text = problem
@@ -41,4 +47,7 @@ func on_name_submitted(_new_text: String) -> void:
 
 
 func on_back_button_pressed() -> void:
-	get_tree().change_scene_to_file("res://scenes/title.tscn")
+	if Profile.is_changing_name:
+		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/title.tscn")

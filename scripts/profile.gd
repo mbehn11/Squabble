@@ -22,6 +22,8 @@ var is_loaded := false
 # is_ready: load_profile has finished, so the saved username is known.
 var is_ready := false
 var is_online := false
+# True while the login screen is being used to change an existing name.
+var is_changing_name := false
 # Shown on the login screen, for example when a saved name turned out to be taken.
 var login_notice := ""
 # player_id: the short code shown to players. It is not the Firebase uid.
@@ -87,7 +89,11 @@ func claim_username(raw_name: String) -> String:
 			return "That name is taken. Try another."
 		Claim.FAILED:
 			return "Could not check the name. Try again."
+	var old_key := username_key(username)
 	apply_username(new_name)
+	# Give the old name back so someone else can use it. The rules only allow deleting our own claim.
+	if old_key != "" and old_key != username_key(new_name):
+		await Firebase.write("usernames/" + old_key, null)
 	return ""
 
 
