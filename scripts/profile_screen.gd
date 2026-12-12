@@ -1,6 +1,4 @@
 # Shows the player's name, ID, level and game counts.
-# AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
-# To rewrite this yourself: grab the labels with @onready, fill them from Profile in one function, and call it again when Profile.changed fires.
 extends Control
 
 @onready var name_label: Label = $Margin/Content/NameCard/Box/NameLabel

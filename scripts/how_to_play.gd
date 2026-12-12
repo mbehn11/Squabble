@@ -1,6 +1,5 @@
 # How to play screen: the rules in a few short lines.
 # AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
-# To rewrite this yourself: add a Label for each entry in STEPS inside a VBoxContainer, and a Back button.
 extends Control
 
 # Each entry is a heading and one short line that fits on a single row. Edit this list to change the rules.

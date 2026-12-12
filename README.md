@@ -31,7 +31,14 @@ Press F5 and both windows open on the title screen. Press Play in each one. A ne
 
 ## What works and what doesn't yet
 
-Right now you can pick a unique username, open and find rooms, join them, wait in the lobby, pick secret numbers, take turns guessing until one team wins, and see the result. The title screen has a How to Play screen with the rules. The main menu shows your username and a level bar in the top right. Each game gives 10 XP and a win adds 25 more. Level 2 starts at 50 XP, level 3 at 200, and so on (level L starts at 50 x (L-1)^2). XP is saved in your profile and shown on the profile screen and the result screen. The host can start with two players (1 vs 1) or four (2 vs 2). A room with four players shows as full and turns anyone else away. If a player leaves mid-game, everyone goes back to the lobby. Usernames are unique and not case-sensitive, so Ana and ana are the same name. Each player's games played and won are saved and come back when the game is reopened.
+Right now you can pick a unique username, open and find rooms, join them, wait in the lobby, pick secret numbers, take turns guessing until one team wins, and see the result. The title screen has a How to Play screen with the rules. The main menu shows your username and a level bar in the top right. Each game gives 10 XP and a win adds 25 more. Level 2 starts at 50 XP, level 3 at 200, and so on (level L starts at 50 x (L-1)^2). XP is saved in your profile and shown on the profile screen and the result screen.
+
+### Look and feel
+
+- **Layout:** each screen is a vertical stack with flexible empty spacers, so the title sits near the top and the buttons sit near the bottom on any phone height. Cards, buttons and bars keep a fixed minimum size, so they never change size when their text changes.
+- **Result popup** (`guess_game.gd`, `show_result_popup`): when a game ends, the screen dims and the popup scales in. The title pops and is gold for a win and red for a loss. The XP line then counts up from +0 to what you earned while the bar fills (`animate_xp`). If you cross a level, the bar rolls over, the level number changes and "LEVEL UP!" pops. These are Godot tweens, which animate a value over time.
+- **XP and level maths** is in `profile.gd` (`level_for`, `level_start_xp`, `progress_for`), shared by the main menu, profile screen and result popup.
+- **Not done yet:** real art, icons and sound. The `assets` and `audio` folders are empty on purpose and planned for later. The host can start with two players (1 vs 1) or four (2 vs 2). A room with four players shows as full and turns anyone else away. If a player leaves mid-game, everyone goes back to the lobby. Usernames are unique and not case-sensitive, so Ana and ana are the same name. Each player's games played and won are saved and come back when the game is reopened.
 
 Levels and experience points are not built yet. The profile and result screens show a faded placeholder for them. A mode picker and a game picker are planned next. The game only works on the same computer or the same Wi-Fi, profiles need an internet connection to be saved, and I have not tested it on real phones yet.
 

@@ -49,8 +49,7 @@ text_overrun_behavior = 3
 
 [node name="RoomsCard" type="PanelContainer" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 316)
-size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 400)
 
 [node name="Box" type="VBoxContainer" parent="Margin/Content/RoomsCard"]
 layout_mode = 2
