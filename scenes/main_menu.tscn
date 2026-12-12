@@ -27,6 +27,56 @@ theme_override_constants/margin_bottom = 40
 layout_mode = 2
 theme_override_constants/separation = 22
 
+[node name="Header" type="HBoxContainer" parent="Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 88)
+
+[node name="HeaderSpacer" type="Control" parent="Margin/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PlayerCard" type="PanelContainer" parent="Margin/Content/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(270, 88)
+
+[node name="Box" type="VBoxContainer" parent="Margin/Content/Header/PlayerCard"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="NameLabel" type="Label" parent="Margin/Content/Header/PlayerCard/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 28)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="XpBar" type="ProgressBar" parent="Margin/Content/Header/PlayerCard/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+show_percentage = false
+
+[node name="LevelLabel" type="Label" parent="Margin/Content/Header/PlayerCard/Box/XpBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.02, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="TopSpacer" type="Control" parent="Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+
 [node name="TitleLabel" type="Label" parent="Margin/Content"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 72)
@@ -48,47 +98,32 @@ vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="NameHintLabel" type="Label" parent="Margin/Content"]
+[node name="MiddleSpacer" type="Control" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 20)
-theme_type_variation = &"HintLabel"
-text = "Playing as"
-horizontal_alignment = 1
-vertical_alignment = 1
-clip_text = true
-text_overrun_behavior = 3
-
-[node name="NameLabel" type="Label" parent="Margin/Content"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 72)
-theme_override_font_sizes/font_size = 32
-horizontal_alignment = 1
-vertical_alignment = 1
-clip_text = true
-text_overrun_behavior = 3
+size_flags_vertical = 3
 
 [node name="CreateButton" type="Button" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 96)
 theme_type_variation = &"PrimaryButton"
 text = "Create Room"
 clip_text = true
 
 [node name="JoinButton" type="Button" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 80)
 text = "Join Room"
 clip_text = true
 
 [node name="ProfileButton" type="Button" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 80)
 text = "Profile"
 clip_text = true
 
 [node name="QuitButton" type="Button" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 72)
 text = "Quit"
 clip_text = true
 

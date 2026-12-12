@@ -49,8 +49,12 @@ clip_text = true
 text_overrun_behavior = 3
 max_lines_visible = 2
 
+[node name="TopSpacer" type="Control" parent="Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+
 [node name="RoomNameInput" type="LineEdit" parent="Margin/Content"]
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 placeholder_text = "Room name"
 alignment = 1
@@ -67,15 +71,19 @@ clip_text = true
 text_overrun_behavior = 3
 max_lines_visible = 2
 
+[node name="MiddleSpacer" type="Control" parent="Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+
 [node name="OpenButton" type="Button" parent="Margin/Content"]
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "Open Room"
 clip_text = true
 
 [node name="BackButton" type="Button" parent="Margin/Content"]
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 text = "Back"
 clip_text = true

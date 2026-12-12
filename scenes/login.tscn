@@ -48,13 +48,13 @@ vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="Spacer" type="Control" parent="Margin/Content"]
+[node name="TopSpacer" type="Control" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 40)
+size_flags_vertical = 3
 
 [node name="NameInput" type="LineEdit" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 80)
 placeholder_text = "Username"
 max_length = 14
 alignment = 1
@@ -71,16 +71,20 @@ max_lines_visible = 2
 clip_text = true
 text_overrun_behavior = 3
 
+[node name="MiddleSpacer" type="Control" parent="Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+
 [node name="ContinueButton" type="Button" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 88)
 theme_type_variation = &"PrimaryButton"
 text = "Continue"
 clip_text = true
 
 [node name="BackButton" type="Button" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 72)
 text = "Back"
 clip_text = true
 

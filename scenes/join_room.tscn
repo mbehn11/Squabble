@@ -50,6 +50,7 @@ text_overrun_behavior = 3
 [node name="RoomsCard" type="PanelContainer" parent="Margin/Content"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 316)
+size_flags_vertical = 3
 
 [node name="Box" type="VBoxContainer" parent="Margin/Content/RoomsCard"]
 layout_mode = 2
@@ -94,7 +95,7 @@ text_overrun_behavior = 3
 
 [node name="BackButton" type="Button" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 72)
 text = "Back"
 clip_text = true
 

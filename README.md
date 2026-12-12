@@ -31,7 +31,7 @@ Press F5 and both windows open on the title screen. Press Play in each one. A ne
 
 ## What works and what doesn't yet
 
-Right now you can pick a unique username, open and find rooms, join them, wait in the lobby, pick secret numbers, take turns guessing until one team wins, and see the result. The host can start with two players (1 vs 1) or four (2 vs 2). A room with four players shows as full and turns anyone else away. If a player leaves mid-game, everyone goes back to the lobby. Usernames are unique and not case-sensitive, so Ana and ana are the same name. The title screen also has a credits screen. Each player's games played and won are saved and come back when the game is reopened.
+Right now you can pick a unique username, open and find rooms, join them, wait in the lobby, pick secret numbers, take turns guessing until one team wins, and see the result. The title screen has a How to Play screen with the rules. The main menu shows your username and a level bar in the top right. Each game gives 10 XP and a win adds 25 more. Level 2 starts at 50 XP, level 3 at 200, and so on (level L starts at 50 x (L-1)^2). XP is saved in your profile and shown on the profile screen and the result screen. The host can start with two players (1 vs 1) or four (2 vs 2). A room with four players shows as full and turns anyone else away. If a player leaves mid-game, everyone goes back to the lobby. Usernames are unique and not case-sensitive, so Ana and ana are the same name. Each player's games played and won are saved and come back when the game is reopened.
 
 Levels and experience points are not built yet. The profile and result screens show a faded placeholder for them. A mode picker and a game picker are planned next. The game only works on the same computer or the same Wi-Fi, profiles need an internet connection to be saved, and I have not tested it on real phones yet.
 
@@ -46,7 +46,7 @@ Levels and experience points are not built yet. The profile and result screens s
 | `scripts/profile.gd` | The player's unique username, ID and game counts. Claims the username in the database so no two players share one. |
 | `scripts/guess_game/guess_rules.gd` | The rules: judging a guess as too low, too high or correct. |
 | `scripts/guess_game/guess_game.gd` | The game screen and the messages between host and guest. |
-| `scripts/title.gd`, `login.gd`, `credits.gd`, `main_menu.gd`, `create_room.gd`, `join_room.gd`, `lobby.gd`, `profile_screen.gd` | One script per screen. |
+| `scripts/title.gd`, `login.gd`, `how_to_play.gd`, `main_menu.gd`, `create_room.gd`, `join_room.gd`, `lobby.gd`, `profile_screen.gd` | One script per screen. |
 | `scenes/` | One scene per screen, plus `theme.tres` with the colours and button styles. |
 | `firebase/` | The Firebase project's public settings and a copy of the database rules. The rules in the Firebase console must match this copy, or usernames can't be claimed. |
 

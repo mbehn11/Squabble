@@ -32,6 +32,12 @@ var their_guesses: PackedStringArray = []
 @onready var result_title_label: Label = $ResultPanel/Center/Card/Box/RoundOverLabel
 @onready var winner_label: Label = $ResultPanel/Center/Card/Box/WinnerLabel
 @onready var secret_label: Label = $ResultPanel/Center/Card/Box/SecretLabel
+@onready var xp_label: Label = $ResultPanel/Center/Card/Box/LevelLabel
+@onready var xp_bar: ProgressBar = $ResultPanel/Center/Card/Box/XpBar
+@onready var bar_level_label: Label = $ResultPanel/Center/Card/Box/XpBar/BarLevelLabel
+@onready var level_up_label: Label = $ResultPanel/Center/Card/Box/LevelUpLabel
+@onready var result_dim: ColorRect = $ResultPanel/Dim
+@onready var result_card: Control = $ResultPanel/Center/Card
 @onready var lobby_button: Button = $ResultPanel/Center/Card/Box/LobbyButton
 
 
@@ -208,6 +214,7 @@ func finish_game(winning_team: int, team_0_secret: int, team_1_secret: int) -> v
 	phase = Phase.OVER
 	action_button.disabled = true
 	var won := my_team() == winning_team
+	var xp_before := Profile.xp
 	Profile.record_game_played(won)
 	var secrets := [team_0_secret, team_1_secret]
 	var is_one_v_one := players.size() == 2
@@ -218,7 +225,68 @@ func finish_game(winning_team: int, team_0_secret: int, team_1_secret: int) -> v
 		result_title_label.text = "You lose"
 		winner_label.text = "They found your number." if is_one_v_one else "The other team found it."
 	secret_label.text = "Yours: %d   ·   Theirs: %d" % [secrets[my_team()], secrets[1 - my_team()]]
+	show_result_popup(won, xp_before)
+
+
+# The result popup
+# Docs: https://docs.godotengine.org/en/4.5/classes/class_tween.html
+
+# Win and lose get different colors. The popup scales in, the title pops, then the XP counts up.
+func show_result_popup(won: bool, xp_before: int) -> void:
+	var title_color := Color(1, 0.87, 0.35) if won else Color(0.95, 0.45, 0.45)
+	result_title_label.add_theme_color_override("font_color", title_color)
+	xp_label.text = "+0 XP"
+	xp_bar.value = Profile.progress_for(xp_before)
+	bar_level_label.text = "LEVEL %d" % Profile.level_for(xp_before)
+	level_up_label.modulate.a = 0.0
 	result_panel.visible = true
+	# Scale around the middle of the card.
+	result_card.pivot_offset = result_card.size / 2.0
+	result_card.scale = Vector2(0.6, 0.6)
+	result_card.modulate.a = 0.0
+	result_dim.modulate.a = 0.0
+	result_title_label.pivot_offset = result_title_label.size / 2.0
+	var intro := create_tween().set_parallel(true)
+	intro.tween_property(result_dim, "modulate:a", 1.0, 0.25)
+	intro.tween_property(result_card, "modulate:a", 1.0, 0.25)
+	intro.tween_property(result_card, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await intro.finished
+	await pop(result_title_label, 1.3 if won else 1.1)
+	if is_inside_tree():
+		animate_xp(xp_before, Profile.xp)
+
+
+# Makes a control grow a little and settle back.
+func pop(node: Control, amount: float) -> void:
+	node.pivot_offset = node.size / 2.0
+	var tween := create_tween()
+	tween.tween_property(node, "scale", Vector2(amount, amount), 0.12)
+	tween.tween_property(node, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	await tween.finished
+
+
+# Counts XP from the old to the new amount. The bar fills and rolls over when the level goes up.
+func animate_xp(from_xp: int, to_xp: int) -> void:
+	var shown_level := Profile.level_for(from_xp)
+	var tween := create_tween()
+	tween.tween_method(func(current_xp: float) -> void:
+		xp_label.text = "+%d XP" % int(round(current_xp - from_xp))
+		xp_bar.value = Profile.progress_for(current_xp)
+		var level_now := Profile.level_for(current_xp)
+		bar_level_label.text = "LEVEL %d" % level_now
+		if level_now > shown_level:
+			shown_level = level_now
+			flash_level_up(),
+		float(from_xp), float(to_xp), 1.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await tween.finished
+	xp_label.text = "+%d XP" % (to_xp - from_xp)
+
+
+# The extra label stays in the layout and only fades, so the card never changes size.
+func flash_level_up() -> void:
+	level_up_label.modulate.a = 1.0
+	pop(level_up_label, 1.4)
+	pop(xp_bar, 1.08)
 
 
 # Disconnects

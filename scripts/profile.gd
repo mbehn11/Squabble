@@ -1,4 +1,4 @@
-# The player's unique username, ID and game counts, saved in Firebase.
+# The player's unique username, ID, game counts and XP, saved in Firebase.
 # AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Node
 
@@ -10,6 +10,10 @@ const ID_CHARS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 const ID_LENGTH := 6
 const MIN_NAME_LENGTH := 3
 const MAX_NAME_LENGTH := 14
+# XP: a game gives XP_PER_GAME, a win adds XP_PER_WIN. Level L starts at XP_STEP * (L - 1)^2.
+const XP_PER_GAME := 10
+const XP_PER_WIN := 25
+const XP_STEP := 50
 const NAME_CHARS := "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-"
 
 enum Claim { OK, TAKEN, FAILED }
@@ -25,6 +29,9 @@ var player_id := ""
 var username := ""
 var games_played := 0
 var games_won := 0
+var xp := 0
+# XP from the last finished game, shown on the result screen.
+var last_xp_gain := 0
 var is_saving := false
 var save_waiting := false
 
@@ -120,10 +127,46 @@ func reconcile_username() -> void:
 # Called by the game when it ends.
 func record_game_played(won: bool) -> void:
 	games_played += 1
+	last_xp_gain = XP_PER_GAME
 	if won:
 		games_won += 1
+		last_xp_gain += XP_PER_WIN
+	xp += last_xp_gain
 	save_profile()
 	changed.emit()
+
+
+# The level counts up as XP grows: 0 XP is level 1, 50 is level 2, 200 is level 3.
+func level() -> int:
+	return level_for(xp)
+
+
+func xp_at_level_start() -> int:
+	return level_start_xp(level())
+
+
+func xp_for_next_level() -> int:
+	return level_start_xp(level() + 1)
+
+
+# 0.0 to 1.0, for the progress bar.
+func level_progress() -> float:
+	return progress_for(xp)
+
+
+# Static versions take any XP amount, so the result screen can animate from old to new XP.
+static func level_for(total_xp: float) -> int:
+	return 1 + int(floor(sqrt(total_xp / XP_STEP)))
+
+
+static func level_start_xp(for_level: int) -> int:
+	return XP_STEP * (for_level - 1) * (for_level - 1)
+
+
+static func progress_for(total_xp: float) -> float:
+	var start := level_start_xp(level_for(total_xp))
+	var next := level_start_xp(level_for(total_xp) + 1)
+	return (total_xp - start) / float(next - start)
 
 
 # Signs in first to get the uid, then loads profiles/<uid> or makes a new profile.
@@ -139,6 +182,7 @@ func load_profile() -> void:
 		username = clean_name(str(saved_data.get("username", "")))
 		games_played = int(saved_data.get("games_played", 0))
 		games_won = int(saved_data.get("games_won", 0))
+		xp = int(saved_data.get("xp", 0))
 	else:
 		save_profile()
 	if username != "":
@@ -165,6 +209,7 @@ func save_profile() -> void:
 		"username": username,
 		"games_played": games_played,
 		"games_won": games_won,
+		"xp": xp,
 	})
 	is_saving = false
 	if save_waiting:

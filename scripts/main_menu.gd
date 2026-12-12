@@ -1,8 +1,10 @@
-# Main menu. Shows the player's username and leads to creating or joining a room.
+# Main menu. Shows the username and level bar at the top right and leads to creating or joining a room.
 # AI use: Claude (Sonnet 5.5) generated and revised this entire file at my direction. I tested and reviewed it.
 extends Control
 
-@onready var name_label: Label = $Margin/Content/NameLabel
+@onready var name_label: Label = $Margin/Content/Header/PlayerCard/Box/NameLabel
+@onready var xp_bar: ProgressBar = $Margin/Content/Header/PlayerCard/Box/XpBar
+@onready var level_label: Label = $Margin/Content/Header/PlayerCard/Box/XpBar/LevelLabel
 @onready var status_label: Label = $Margin/Content/StatusLabel
 
 
@@ -23,6 +25,9 @@ func _exit_tree() -> void:
 # The profile arrives a moment after start.
 func show_profile() -> void:
 	name_label.text = Profile.username
+	xp_bar.max_value = 1.0
+	xp_bar.value = Profile.level_progress()
+	level_label.text = "LEVEL %d" % Profile.level()
 	if Profile.is_loaded and not Profile.is_online:
 		status_label.text = "No internet: progress won't be saved."
 

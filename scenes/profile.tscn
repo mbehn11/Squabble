@@ -39,7 +39,7 @@ text_overrun_behavior = 3
 
 [node name="NameCard" type="PanelContainer" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 130)
 
 [node name="Box" type="VBoxContainer" parent="Margin/Content/NameCard"]
 layout_mode = 2
@@ -68,7 +68,7 @@ text_overrun_behavior = 3
 
 [node name="StatsCard" type="PanelContainer" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 90)
 
 [node name="Box" type="VBoxContainer" parent="Margin/Content/StatsCard"]
 layout_mode = 2
@@ -87,8 +87,7 @@ text_overrun_behavior = 3
 
 [node name="LevelCard" type="PanelContainer" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 150)
-modulate = Color(1, 1, 1, 0.5)
+custom_minimum_size = Vector2(0, 170)
 
 [node name="Box" type="VBoxContainer" parent="Margin/Content/LevelCard"]
 layout_mode = 2
@@ -114,11 +113,15 @@ show_percentage = false
 layout_mode = 2
 custom_minimum_size = Vector2(0, 30)
 theme_type_variation = &"HintLabel"
-text = "Levels are coming soon."
+text = "0 / 50 XP"
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
+
+[node name="MiddleSpacer" type="Control" parent="Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 3
 
 [node name="StatusLabel" type="Label" parent="Margin/Content"]
 layout_mode = 2
@@ -134,7 +137,7 @@ text_overrun_behavior = 3
 
 [node name="BackButton" type="Button" parent="Margin/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 72)
 text = "Back"
 clip_text = true
 
